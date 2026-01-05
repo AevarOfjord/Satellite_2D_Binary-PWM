@@ -1,0 +1,670 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 4.2.2 — State Representation &mdash; Satellite Thruster Control System</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Satellite Thruster Control
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="ARCHITECTURE.html">Satellite Thruster Control System - Architecture Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="DEVELOPMENT_GUIDE.html">Development Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TESTING_GUIDE.html">Testing Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TROUBLESHOOTING.html">Troubleshooting Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/modules.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="SIMULATION_LOOP.html">Simulation Loop Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html">CSV Data Format Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html#detailed-data-log">Detailed Data Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html#terminal-log">Terminal Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="PHYSICS_COMPARISON.html">Physics Engine Comparison: Custom vs MuJoCo</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Satellite Thruster Control</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Chapter 4.2.2 — State Representation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/thesis.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="chapter-4-2-2-state-representation">
+<h1>Chapter 4.2.2 — State Representation<a class="headerlink" href="#chapter-4-2-2-state-representation" title="Link to this heading"></a></h1>
+<p>The simulation and control software represent the air-bearing satellite with a six-dimensional state vector that tracks planar position, translational velocity, yaw, and yaw rate. Expressed in the world (OptiTrack) reference frame, the continuous-time state is</p>
+<p>$$
+\mathbf{x}(t)=
+\begin{bmatrix}
+p_x(t) \
+p_y(t) \
+v_x(t) \
+v_y(t) \
+\theta(t) \
+\omega(t)
+\end{bmatrix},
+$$</p>
+<p>where:</p>
+<ul class="simple">
+<li><p>$p_x(t), p_y(t)$ are the satellite’s x–y coordinates in meters.</p></li>
+<li><p>$v_x(t), v_y(t)$ are linear velocities in meters per second (derived from the same world-frame axes).</p></li>
+<li><p>$\theta(t)$ is the in-plane yaw angle in radians, measured counter-clockwise from the positive x-axis.</p></li>
+<li><p>$\omega(t)$ is the angular velocity about the vertical axis in radians per second.</p></li>
+</ul>
+<p>This state completely specifies the vehicle’s pose and motion on the air table. Given applied forces and torques, it allows the continuous dynamics to be propagated and provides the information required by the predictive controller.</p>
+<p>This representation fully captures the planar configuration of the satellite at every instant and, when coupled with known forces and torques, permits forward propagation. For bookkeeping convenience the numerical integrator treats the state as <code class="docutils literal notranslate"><span class="pre">[p_x,</span> <span class="pre">p_y,</span> <span class="pre">v_x,</span> <span class="pre">v_y,</span> <span class="pre">\theta,</span> <span class="pre">\omega]^T</span></code>, whereas the MPC derivation reorders it to <code class="docutils literal notranslate"><span class="pre">[p_x,</span> <span class="pre">p_y,</span> <span class="pre">\theta,</span> <span class="pre">v_x,</span> <span class="pre">v_y,</span> <span class="pre">\omega]^T</span></code> so that position and orientation precede velocities. Both permutations contain identical physical content; the difference merely reflects organizational preferences in subsequent derivations.</p>
+</section>
+<section id="chapter-4-2-3-coordinate-frame-management">
+<h1>Chapter 4.2.3 — Coordinate Frame Management<a class="headerlink" href="#chapter-4-2-3-coordinate-frame-management" title="Link to this heading"></a></h1>
+</section>
+<section id="id1">
+<h1>Chapter 4.2.3 — Coordinate Frame Management<a class="headerlink" href="#id1" title="Link to this heading"></a></h1>
+<p>Each thruster is rigidly attached to the body, so its force direction is naturally expressed in the body-fixed frame. The equations of motion, however, are integrated in the inertial frame. Consequently, every thruster force must be rotated into world coordinates before it contributes to the translational dynamics. Let $\theta$ denote the current yaw angle. The body-to-world rotation used throughout the derivation is</p>
+<p>$$
+\mathbf{R}(\theta) =
+\begin{bmatrix}
+\cos\theta &amp; -\sin\theta \
+\sin\theta &amp; \cos\theta
+\end{bmatrix},
+$$
+which we denote as Eq. (4.2). Given a thruster magnitude $F_i$ and body-frame unit direction $\hat{\mathbf{d}}_i$, the body-frame force is</p>
+<p>$$
+\mathbf{F}^{\text{body}}_i = F_i \hat{\mathbf{d}}_i, \tag{4.3}
+$$
+and its world-frame counterpart is</p>
+<p>$$
+\mathbf{F}^{\text{world}}_i = \mathbf{R}(\theta),\mathbf{F}^{\text{body}}_i. \tag{4.4}
+$$
+The transformation therefore proceeds as follows for each active thruster:</p>
+<ol class="arabic simple">
+<li><p>Retrieve its calibrated magnitude and body-frame unit direction.</p></li>
+<li><p>Form $\mathbf{F}_i^{\text{body}}$ using Eq. (4.3).</p></li>
+<li><p>Rotate into world coordinates using Eq. (4.4).</p></li>
+<li><p>Sum all $\mathbf{F}^{\text{world}}_i$ to obtain the net force and torque acting on the satellite during that integration step.</p></li>
+</ol>
+<p>Because $\theta$ evolves continuously, this transformation is recomputed at every integration step. Accurate handling of the rotation is essential to keep simulated motion aligned with the vehicle’s actual orientation.</p>
+</section>
+<section id="chapter-4-2-4-force-and-torque-computation">
+<h1>Chapter 4.2.4 — Force and Torque Computation<a class="headerlink" href="#chapter-4-2-4-force-and-torque-computation" title="Link to this heading"></a></h1>
+<p>All eight thrusters contribute simultaneously to translation and rotation. Each thruster command is modeled as a binary decision variable $u_i \in {0,1}$ (on/off), multiplied by its calibrated magnitude $F_i$ and body-frame unit direction $\hat{\mathbf{d}}_i$, then rotated into world coordinates. The total external force applied to the satellite is therefore</p>
+<p>$$
+\mathbf{F}<em>{\text{net}} = \sum</em>{i=1}^{8} u_i \left[\mathbf{R}(\theta),(F_i \hat{\mathbf{d}}_i)\right], \tag{4.5}
+$$</p>
+<p>The torque about the true center of mass (COM) is computed in the body frame before rotation:</p>
+<p>$$
+\tau_{\text{net}} = \sum_{i=1}^{8} u_i \left(r_{x,i},F_{y,i} - r_{y,i},F_{x,i}\right), \tag{4.6}
+$$</p>
+<p>where $(r_{x,i}, r_{y,i})$ is thruster $i$’s position relative to the measured COM and $(F_{x,i}, F_{y,i})$ are the body-frame components of $F_i \hat{\mathbf{d}}_i$. Using the COM—not the geometric center—ensures that a “pure” translation command does not unintentionally create rotation.</p>
+</section>
+<section id="chapter-4-2-5-integration-of-equations-of-motion">
+<h1>Chapter 4.2.5 — Integration of Equations of Motion<a class="headerlink" href="#chapter-4-2-5-integration-of-equations-of-motion" title="Link to this heading"></a></h1>
+<p>State propagation is performed with explicit Euler integration using a timestep of $\Delta t = 5$ ms. Translational motion follows Newton’s second law:</p>
+<p>$$
+\mathbf{a}(t) = \frac{\mathbf{F}_{\text{net}}(t)}{m}, \tag{4.7}
+$$
+$$
+\mathbf{v}(t+\Delta t) = \mathbf{v}(t) + \mathbf{a}(t),\Delta t, \tag{4.8}
+$$
+$$
+\mathbf{p}(t+\Delta t) = \mathbf{p}(t) + \mathbf{v}(t),\Delta t, \tag{4.9}
+$$</p>
+<p>with total mass $m = 23.09$ kg. Rotational motion is integrated in the same fashion using the planar moment of inertia $I = 0.324$ kg·m²:</p>
+<p>$$
+\alpha(t) = \frac{\tau_{\text{net}}(t)}{I}, \tag{4.10}
+$$
+$$
+\omega(t+\Delta t) = \omega(t) + \alpha(t),\Delta t, \qquad
+\theta(t+\Delta t) = \theta(t) + \omega(t),\Delta t. \tag{4.11}
+$$</p>
+<p>After every step, $\theta$ is wrapped to the interval $[-\pi, \pi]$ via</p>
+<p>$$
+\theta_{\text{normalized}} = \operatorname{atan2}(\sin\theta, \cos\theta), \tag{4.12}
+$$</p>
+<p>which ensures angular errors are always measured along the shorter rotation direction. The same wrapping operation is used in the Chapter 5 controller to prevent unnecessary long rotations.</p>
+</section>
+<section id="chapter-4-3-2-idealized-and-realistic-physics-modes">
+<h1>Chapter 4.3.2 — Idealized and Realistic Physics Modes<a class="headerlink" href="#chapter-4-3-2-idealized-and-realistic-physics-modes" title="Link to this heading"></a></h1>
+<p>The digital twin exposes two physics modes to support controller development and hardware rehearsal.</p>
+<section id="idealized-mode">
+<h2>Idealized Mode<a class="headerlink" href="#idealized-mode" title="Link to this heading"></a></h2>
+<p>Used for algorithm bring-up, this mode removes most non-idealities:</p>
+<ul class="simple">
+<li><p><strong>No damping.</strong> Linear and rotational drag terms are disabled.</p></li>
+<li><p><strong>Instant thrusters.</strong> Commands immediately reach full magnitude; no valve delay or ramp.</p></li>
+<li><p><strong>Noise-free sensing.</strong> States passed to the controller are identical to ground truth.</p></li>
+<li><p><strong>No disturbances.</strong> Random forces/torques are disabled.</p></li>
+</ul>
+<p>Idealized runs disable aerodynamic drag, measurement noise, thruster valve dynamics, and exogenous disturbances, providing a clean environment for controller tuning.</p>
+</section>
+<section id="realistic-mode">
+<h2>Realistic Mode<a class="headerlink" href="#realistic-mode" title="Link to this heading"></a></h2>
+<p>Realistic runs incorporate the phenomena observed on the air-bearing testbed:</p>
+<ul class="simple">
+<li><p><strong>Linear drag:</strong> $\mathbf{F}<em>{\text{drag}} = -b</em>{\text{linear}},\mathbf{v}$ with $b_{\text{linear}} = 1.8$ N · s/m.</p></li>
+<li><p><strong>Rotational drag:</strong> $\tau_{\text{drag}} = -b_{\text{rotational}},\omega$ with $b_{\text{rotational}} = 0.3$ N · m · s/rad.</p></li>
+<li><p><strong>Measurement noise:</strong> Small Gaussian perturbations added to position, velocity, angle, and angular rate to mimic telemetry errors.</p></li>
+<li><p><strong>Thruster dynamics:</strong> Valve open/close delays of 40 ms and ramp-up time of 10 ms, producing finite rise and fall times.</p></li>
+<li><p><strong>Random disturbances:</strong> Low-level force/torque jitter (0.4 N and 0.1 N·m standard deviation, respectively) to approximate air currents and floor irregularities.</p></li>
+</ul>
+<p>These additions make the simulator closely mimic hardware so missions can be evaluated under realistic conditions before deployment.</p>
+</section>
+</section>
+<section id="chapter-4-4-software-architecture-and-implementation">
+<h1>Chapter 4.4 — Software Architecture and Implementation<a class="headerlink" href="#chapter-4-4-software-architecture-and-implementation" title="Link to this heading"></a></h1>
+<p>The simulation stack and the real-time hardware controller share the same software modules. This section summarizes the pieces that keep them aligned.</p>
+<section id="central-configuration-layer">
+<h2>4.4.1 Central Configuration Layer<a class="headerlink" href="#central-configuration-layer" title="Link to this heading"></a></h2>
+<p>All global parameters are maintained in a single configuration layer that exposes physical properties (mass, planar inertia, thruster geometry), controller settings (prediction/control horizons, solver budget, state and velocity bounds, cost weights), mission metadata (mission modes, waypoint spacing, timing thresholds), and timing constants (control-loop period, stabilization windows). Using a shared configuration ensures that both simulation and hardware tests operate with identical assumptions.</p>
+</section>
+<section id="model-predictive-controller">
+<h2>4.4.2 Model Predictive Controller<a class="headerlink" href="#model-predictive-controller" title="Link to this heading"></a></h2>
+<p>The MPC described in Chapter 5 executes every 60 ms. Each cycle it reorders the current state, linearizes the dynamics about the latest attitude, updates the reference trajectory, and refreshes the quadratic cost, including the adaptive velocity weighting near the goal. A persistent Gurobi MIQP model with binary thruster variables is then updated, warm-started from the previous solution, and solved within a 50 ms time limit. The output consists of the 8-element thruster command vector and diagnostic information such as solver status and solve time. Identical logic runs in simulation and hardware, guaranteeing comparable behavior across platforms.</p>
+</section>
+<section id="mission-layer">
+<h2>4.4.3 Mission Layer<a class="headerlink" href="#mission-layer" title="Link to this heading"></a></h2>
+<p>Mission generation provides the desired trajectory for the controller. Supported behaviors include point-to-point moves, waypoint sequences, and contour or profile following derived from DXF outlines. For profile-following missions, the path is imported, offset by the specified standoff distance, and parameterized by the desired traversal speed to produce the time-varying reference $\mathbf{x}_{\text{ref}}(t)$. Each control cycle retrieves the appropriate target pose (and velocity, when needed), which the MPC then tracks.</p>
+</section>
+<section id="simulation-control-loop">
+<h2>4.4.4 Simulation Control Loop<a class="headerlink" href="#simulation-control-loop" title="Link to this heading"></a></h2>
+<p>Closed-loop missions are rehearsed entirely in software through two coupled loops: a 5 ms physics loop that applies the rigid-body dynamics (force/torque accumulation, Euler integration, and angle wrapping) and a 60 ms control loop that invokes the MPC. Each control interval executes the following sequence:</p>
+<ol class="arabic simple">
+<li><p>Acquire the current simulated state from the physics loop.</p></li>
+<li><p>Request the current mission reference.</p></li>
+<li><p>Pass state and reference to the MPC and solve for the next thruster command.</p></li>
+<li><p>Apply the command to the simulated plant, including valve delays and ramp-up when realistic physics are enabled, and advance the physics loop accordingly.</p></li>
+<li><p>Log the state/reference histories, thruster commands, and solver statistics.</p></li>
+</ol>
+<p>The environment can operate in either the idealized or realistic mode described in Section 4.3.2. All data are written to a structured log format shared with the hardware controller, allowing identical plots and animations to be generated for both simulated and physical runs.</p>
+</section>
+<section id="hardware-control-loop">
+<h2>4.4.5 Hardware Control Loop<a class="headerlink" href="#hardware-control-loop" title="Link to this heading"></a></h2>
+<p>The real-time controller mirrors the same sequence while interfacing with the physical satellite. Each 60 ms control cycle:</p>
+<ol class="arabic simple">
+<li><p>Acquires the current pose and velocity estimate from the external motion-capture system.</p></li>
+<li><p>Requests the current mission reference.</p></li>
+<li><p>Passes the measured state and reference to the MPC and solves for the next thruster command.</p></li>
+<li><p>Receives the 8-bit command vector from the solver.</p></li>
+<li><p>Checks workspace, linear-velocity, and angular-rate limits for safety.</p></li>
+<li><p>Sends the validated command to the solenoid valve controller and applies it to the hardware.</p></li>
+<li><p>Logs the full cycle (state, reference, command, and solver timing) in the same format used by the simulation.</p></li>
+</ol>
+<p>Because both controllers call the same MPC with identical parameters, the only difference between a simulated run and a hardware run is the plant being controlled—numerically integrated dynamics versus the air-bearing system. This symmetry enables the direct comparison presented in Chapter 6.</p>
+</section>
+<section id="visualization-and-data-products">
+<h2>4.4.6 Visualization and Data Products<a class="headerlink" href="#visualization-and-data-products" title="Link to this heading"></a></h2>
+<p>After each run—both simulation and hardware—data at every control step are saved to a structured CSV file. These records are then used to automatically generate plots and animations of the mission that just concluded (trajectory traces, position and heading error histories, velocity magnitude plots, per-thruster duty cycles, cumulative thrust usage, solver time histories, and MP4 animations of the satellite with commanded thrusters highlighted). When desired, the same tools can overlay two runs, create a statistics table that compares the missions side by side, and provide overlaid plots and animations.</p>
+<p>The logging framework standardizes timestamps and ensures that state, reference, control, and solver metrics are recorded every cycle, allowing the visualization tools to operate identically on simulated and real data. This shared tooling is what enables the cross-run comparisons presented in Chapter 6.</p>
+</section>
+<section id="summary-of-software-flow">
+<h2>4.4.7 Summary of Software Flow<a class="headerlink" href="#summary-of-software-flow" title="Link to this heading"></a></h2>
+<p>Collectively, the software layers operate as follows:</p>
+<ul class="simple">
+<li><p>The mission layer defines <strong>what to do</strong>, producing target poses/velocities over time.</p></li>
+<li><p>The MPC decides <strong>how to do it</strong>, selecting thruster sequences that satisfy constraints.</p></li>
+<li><p>The simulation environment or the hardware controller applies the commands—either to the virtual physics model or to the physical solenoid valves.</p></li>
+<li><p>The shared configuration keeps both paths on identical parameters, and the visualization/logging tools convert results into plots and animations for analysis.</p></li>
+</ul>
+<p>This structure lets every mission be rehearsed and tuned in simulation before touching hardware, and it enables one-to-one comparisons between predicted and observed behavior (Chapter 6).</p>
+</section>
+</section>
+<section id="chapter-5-2-2-prediction-and-control-horizons">
+<h1>Chapter 5.2.2 — Prediction and Control Horizons<a class="headerlink" href="#chapter-5-2-2-prediction-and-control-horizons" title="Link to this heading"></a></h1>
+<p>The MPC formulation uses two distinct horizons that serve complementary roles while sharing the same discretization interval $\Delta t = 0.06$ s (the 16.67 Hz control rate of the hardware).</p>
+<p><strong>Prediction horizon ($N$).</strong> This horizon determines how many future state transitions are propagated inside the optimizer. The implementation uses $N = 15$ steps, corresponding to a 0.9 s prediction window. The longer window allows the controller to anticipate how current actions influence future position and orientation, smooth out trajectory planning, and enforce state constraints further into the future. Increasing $N$ generally improves optimality because more future information is incorporated, but it also enlarges the state and constraint sets. Conversely, a shorter $N$ reduces computational burden and can react faster to the random external forces that arise in a non-ideal laboratory environment, though it risks overly short-sighted decisions. The 15-step value was selected as the best compromise between lookahead, robustness to disturbances, and solve time in testing.</p>
+<p><strong>Control horizon ($M$).</strong> This horizon specifies how many control inputs are explicitly optimized. The implementation uses $M = 12$, so the first 12 steps (0.72 s) of the prediction horizon have independent thruster decisions, while inputs for steps 13–15 are held equal to the value from step 12. Limiting $M$ provides most of the responsiveness benefits of a long prediction horizon while reducing the number of binary variables (and therefore the size of the MIQP). The near-term commands within $M$ dominate the system’s response, so optimizing a multi-step sequence—even though only the first move is applied—yields a realistic predicted trajectory that respects future constraints and disturbances. Fixing the tail at the last control value then keeps the computational burden manageable without sacrificing the quality of the first control decision.</p>
+<p><strong>Timestep $\Delta t$.</strong> Both horizons share the same discretization interval. Selecting $\Delta t = 0.06$ s balances several factors: it is fast enough to capture the satellite’s dynamics and react to disturbances, yet slow enough that the solver can reliably meet the 50 ms time limit. Empirical testing showed that this cadence provides good control performance while maintaining computational feasibility on the target hardware.</p>
+</section>
+<section id="chapter-5-3-system-dynamics-model">
+<h1>Chapter 5.3 — System Dynamics Model<a class="headerlink" href="#chapter-5-3-system-dynamics-model" title="Link to this heading"></a></h1>
+<section id="state-space-representation">
+<h2>5.3.1 State-Space Representation<a class="headerlink" href="#state-space-representation" title="Link to this heading"></a></h2>
+<p>For the MPC we use a discrete-time linear state-space model describing how the satellite evolves between control intervals. The state vector is</p>
+<p>$$
+\mathbf{x}<em>k =
+\begin{bmatrix}
+p</em>{x,k} \
+p_{y,k} \
+\theta_k \
+v_{x,k} \
+v_{y,k} \
+\omega_k
+\end{bmatrix},
+$$</p>
+<p>where $p_x, p_y$ are world-frame positions, $\theta$ is yaw (radians), $v_x, v_y$ are world-frame velocities, and $\omega$ is angular velocity (rad/s). The control vector contains the eight binary thruster commands,</p>
+<p>$$
+\mathbf{u}<em>k =
+\begin{bmatrix}
+u</em>{1,k} \
+u_{2,k} \
+\vdots \
+u_{8,k}
+\end{bmatrix}, \qquad u_{i,k} \in {0,1},
+$$</p>
+<p>and the dynamics follow the linearized state-space form</p>
+<p>$$
+\mathbf{x}_{k+1} = \mathbf{A}_k \mathbf{x}_k + \mathbf{B}_k \mathbf{u}_k.
+$$</p>
+<p>Subscript $k$ highlights that $\mathbf{A}_k$ and $\mathbf{B}_k$ are regenerated every cycle by linearizing the nonlinear dynamics about the latest pose.</p>
+</section>
+<section id="linearization-of-nonlinear-dynamics">
+<h2>5.3.2 Linearization of Nonlinear Dynamics<a class="headerlink" href="#linearization-of-nonlinear-dynamics" title="Link to this heading"></a></h2>
+<p>The dynamics are nonlinear because each thruster’s body-frame force must be rotated through the current yaw angle before it contributes to the translational equations, and these forces couple with the torque balance through the COM offset. Solving the full nonlinear problem with binary controls at every control instant would be too slow for real-time operation, so we approximate the dynamics with a first-order expansion around the current operating point. This linearization captures how small changes in state and input influence the next state and provides a manageable mixed-integer quadratic program while remaining accurate over the short prediction window.</p>
+<section id="state-transition-matrix">
+<h3>State Transition Matrix<a class="headerlink" href="#state-transition-matrix" title="Link to this heading"></a></h3>
+<p>The discrete-time state transition matrix implements forward Euler in the absence of control inputs:</p>
+<p>$$
+\mathbf{A}_k =
+\begin{bmatrix}
+1 &amp; 0 &amp; 0 &amp; \Delta t &amp; 0 &amp; 0 \
+0 &amp; 1 &amp; 0 &amp; 0 &amp; \Delta t &amp; 0 \
+0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; \Delta t \
+0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 \
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 \
+0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 1
+\end{bmatrix},
+$$
+with $\Delta t = 0.06$ s. Positions integrate velocities, and yaw integrates angular velocity.</p>
+</section>
+<section id="control-input-matrix">
+<h3>Control Input Matrix<a class="headerlink" href="#control-input-matrix" title="Link to this heading"></a></h3>
+<p>For each thruster $i$, the body-frame force is $ \mathbf{F}^{\text{body}}_i = F_i \hat{\mathbf{d}}_i$. Rotating into world coordinates uses</p>
+<p>$$
+\mathbf{F}^{\text{world}}<em>i = \mathbf{R}(\theta_k),\mathbf{F}^{\text{body}}<em>i, \qquad
+\mathbf{R}(\theta_k) = \begin{bmatrix}\cos\theta_k &amp; -\sin\theta_k \ \sin\theta_k &amp; \cos\theta_k\end{bmatrix},
+$$
+and the torque about the COM is $\tau_i = r</em>{x,i} F^{\text{body}}</em>{i,y} - r_{y,i} F^{\text{body}}<em>{i,x}$. The torque expression uses the body-frame components because the lever arm $[r</em>{x,i}, r_{y,i}]$ is also defined in the body frame; evaluating the cross product in a single coordinate frame ensures consistency. The resulting input matrix is</p>
+<p>$$
+\mathbf{B}<em>k =
+\begin{bmatrix}
+\mathbf{0}</em>{3\times8} \
+\frac{\Delta t}{m},[f^{\text{world}}<em>{1x} \cdots f^{\text{world}}</em>{8x}] \
+\frac{\Delta t}{m},[f^{\text{world}}<em>{1y} \cdots f^{\text{world}}</em>{8y}] \
+\frac{\Delta t}{I},[\tau_1 \cdots \tau_8]
+\end{bmatrix},
+$$</p>
+</section>
+<section id="linearization-strategy">
+<h3>Linearization Strategy<a class="headerlink" href="#linearization-strategy" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Linearization occurs once per control step using the current $\mathbf{x}_k$; the same $A_k, B_k$ are used across the entire 15-step prediction horizon.</p></li>
+<li><p>Successive linearization keeps the MIQP compact while capturing the dominant effect of attitude-dependent thrust directions.</p></li>
+</ul>
+</section>
+</section>
+<section id="physical-parameters">
+<h2>5.3.3 Physical Parameters<a class="headerlink" href="#physical-parameters" title="Link to this heading"></a></h2>
+<p>The linearized model uses the calibrated parameters summarized in Table 3. All values originate from the air-bearing mass and inertia measurements described in Chapter 3.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Symbol</p></th>
+<th class="head"><p>Value (SI)</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Mass</p></td>
+<td><p>$m$</p></td>
+<td><p>23.090 kg</p></td>
+<td><p>Total satellite mass (sum of three air bearings)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Moment of inertia</p></td>
+<td><p>$I$</p></td>
+<td><p>0.324 kg·m²</p></td>
+<td><p>Planar inertia about the vertical axis</p></td>
+</tr>
+<tr class="row-even"><td><p>Satellite size</p></td>
+<td><p>—</p></td>
+<td><p>0.290 m</p></td>
+<td><p>Side length of the square chassis</p></td>
+</tr>
+<tr class="row-odd"><td><p>COM offset</p></td>
+<td><p>—</p></td>
+<td><p>(0.00556 m, 0.00078 m)</p></td>
+<td><p>Offset from geometric center</p></td>
+</tr>
+<tr class="row-even"><td><p>Time step</p></td>
+<td><p>$\Delta t$</p></td>
+<td><p>0.06 s</p></td>
+<td><p>MPC discretization interval</p></td>
+</tr>
+</tbody>
+</table>
+<p>Thruster geometry and forces (Table 4):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Thruster</p></th>
+<th class="head"><p>Position $(r_x,r_y)$ [m]</p></th>
+<th class="head"><p>Direction $(d_x,d_y)$</p></th>
+<th class="head"><p>Force $F_i$ [N]</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>(0.145, 0.060)</p></td>
+<td><p>(−1, 0)</p></td>
+<td><p>0.441</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>(0.145, −0.060)</p></td>
+<td><p>(−1, 0)</p></td>
+<td><p>0.431</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>(0.060, −0.145)</p></td>
+<td><p>(0, 1)</p></td>
+<td><p>0.428</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>(−0.060, −0.145)</p></td>
+<td><p>(0, 1)</p></td>
+<td><p>0.438</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>(−0.145, −0.060)</p></td>
+<td><p>(1, 0)</p></td>
+<td><p>0.469</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p>(−0.145, 0.060)</p></td>
+<td><p>(1, 0)</p></td>
+<td><p>0.447</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p>(−0.060, 0.145)</p></td>
+<td><p>(0, −1)</p></td>
+<td><p>0.467</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>(0.060, 0.145)</p></td>
+<td><p>(0, −1)</p></td>
+<td><p>0.484</p></td>
+</tr>
+</tbody>
+</table>
+<p>Small differences in the fourth decimal place reflect the most recent thrust calibrations. These numbers feed directly into the $B_k$ construction discussed above.</p>
+</section>
+</section>
+<section id="chapter-5-4-cost-function-design">
+<h1>Chapter 5.4 — Cost Function Design<a class="headerlink" href="#chapter-5-4-cost-function-design" title="Link to this heading"></a></h1>
+<p>The MPC objective balances three goals: track the reference trajectory, minimize control effort, and limit thruster switching. The tracking term dominates.</p>
+<section id="quadratic-tracking-cost">
+<h2>5.4.1 Quadratic Tracking Cost<a class="headerlink" href="#quadratic-tracking-cost" title="Link to this heading"></a></h2>
+<p>The primary objective penalizes deviation from the desired trajectory:</p>
+<p>$$
+J_{\text{tracking}} = \sum_{k=1}^{N} (\mathbf{x}<em>k - \mathbf{x}</em>{\text{ref}})^T \mathbf{Q} (\mathbf{x}<em>k - \mathbf{x}</em>{\text{ref}}),
+$$</p>
+<p>with diagonal weights</p>
+<p>$$
+\mathbf{Q} = \operatorname{diag}(Q_{p_x}, Q_{p_y}, Q_\theta, Q_{v_x}, Q_{v_y}, Q_\omega).
+$$</p>
+<p>The present tuning employs</p>
+<ul class="simple">
+<li><p>$Q_{p_x} = Q_{p_y} = 1000$ — prioritize position accuracy.</p></li>
+<li><p>$Q_\theta = 1000$ — enforce heading alignment.</p></li>
+<li><p>$Q_{v_x} = Q_{v_y} = 1750$ — damp translational motion.</p></li>
+<li><p>$Q_\omega = 1500$ — limit spin rates.</p></li>
+</ul>
+<section id="adaptive-velocity-damping">
+<h3>Adaptive Velocity Damping<a class="headerlink" href="#adaptive-velocity-damping" title="Link to this heading"></a></h3>
+<p>Near the target, velocity weights are boosted to suppress overshoot. When the position error is below 0.25 m and the speed exceeds 0.03 m/s, the controller scales $Q_{v_x}$ and $Q_{v_y}$ up to $\min(3 Q_{v_x}, 1000)$:</p>
+<p>$$
+Q^{\text{adaptive}}<em>{v_x} = Q^{\text{adaptive}}</em>{v_y} =
+\begin{cases}
+\min(3 Q_{v_x}, 1000) &amp; \text{if } \lVert \mathbf{p}<em>k - \mathbf{p}</em>{\text{ref}} \rVert &lt; 0.25 \text{ m and } \lVert \mathbf{v}<em>k \rVert &gt; 0.03 \text{ m/s}, \
+Q</em>{v_x} &amp; \text{otherwise}.
+\end{cases}
+$$</p>
+<p>This strategy improves settling performance without slowing the long-distance approach.</p>
+</section>
+</section>
+<section id="control-effort-cost">
+<h2>5.4.2 Control Effort Cost<a class="headerlink" href="#control-effort-cost" title="Link to this heading"></a></h2>
+<p>To discourage unnecessary thruster firings and conserve air supply, we penalize the control effort:</p>
+<p>$$
+J_{\text{control}} = \sum_{k=0}^{M-1} \mathbf{u}_k^T \mathbf{R} \mathbf{u}_k,
+$$</p>
+<p>where $\mathbf{R} = R_{\text{thrust}} \mathbf{I}$ with $R_{\text{thrust}} = 1.0$. Because the inputs are binary, $u_i^2 = u_i$, so this term effectively counts the number of active thrusters each step. The relatively small weight ensures tracking accuracy remains the dominant objective, but it still nudges the optimizer toward solutions that achieve the goal with fewer firings when multiple options exist.</p>
+</section>
+<section id="switching-penalty">
+<h2>5.4.3 Switching Penalty<a class="headerlink" href="#switching-penalty" title="Link to this heading"></a></h2>
+<p>Rapid on/off chatter accelerates valve wear, so the MPC framework supports an optional switching penalty:</p>
+<p>$$
+J_{\text{switch}} = R_{\text{switch}} \sum_{k=0}^{M-1} \sum_{i=1}^{8} |u_{k,i} - u_{k-1,i}|.
+$$</p>
+<p>Currently $R_{\text{switch}} = 0$ (disabled) because hardware testing has not shown excessive chattering. However, the MILP already contains the auxiliary binary variables needed to linearize the absolute value. If future tests reveal a need to smooth transitions, setting $R_{\text{switch}}$ to a small positive value would encourage the optimizer to keep thruster states consistent across consecutive time steps.</p>
+</section>
+<section id="combined-objective-function">
+<h2>5.4.4 Combined Objective Function<a class="headerlink" href="#combined-objective-function" title="Link to this heading"></a></h2>
+<p>The full cost is the sum</p>
+<p>$$
+J_{\text{total}} = J_{\text{tracking}} + J_{\text{control}} + J_{\text{switch}},
+$$</p>
+<p>with $R_{\text{switch}} = 0$ in the current deployment. The weighting was tuned iteratively in simulation to achieve:</p>
+<ul class="simple">
+<li><p>Fast initial response to large position errors.</p></li>
+<li><p>Smooth, well-damped approach trajectories.</p></li>
+<li><p>Minimal overshoot and quick settling.</p></li>
+<li><p>Reasonable propellant usage (avoid unnecessary thruster firings).</p></li>
+</ul>
+<p>This multi-objective formulation balances accuracy against resource consumption while keeping the option open to penalize switching if hardware data justifies it.</p>
+</section>
+</section>
+<section id="chapter-5-5-constraints">
+<h1>Chapter 5.5 — Constraints<a class="headerlink" href="#chapter-5-5-constraints" title="Link to this heading"></a></h1>
+<section id="dynamics-constraints">
+<h2>5.5.1 Dynamics Constraints<a class="headerlink" href="#dynamics-constraints" title="Link to this heading"></a></h2>
+<p>The optimizer enforces the linearized dynamics across the horizon:</p>
+<p>$$
+\mathbf{x}_{k+1} = \mathbf{A}_k \mathbf{x}_k + \mathbf{B}_k \mathbf{u}_k \quad \text{for } k = 0, \ldots, N-1,
+$$</p>
+<p>with initial condition $\mathbf{x}<em>0 = \mathbf{x}</em>{\text{measured}}$. These equality constraints couple the decision variables to the physics so that only dynamically feasible trajectories are considered. Because $\mathbf{A}_k$ and $\mathbf{B}_k$ are refreshed each solve, the approximation remains accurate over the short prediction window.</p>
+</section>
+<section id="actuator-constraints">
+<h2>5.5.2 Actuator Constraints<a class="headerlink" href="#actuator-constraints" title="Link to this heading"></a></h2>
+<p>Solenoid valves are either fully open or closed, so each control variable is constrained to be binary:</p>
+<p>$$
+u_{k,i} \in {0,1} \quad \text{for } i = 1,\ldots,8,; k = 0,\ldots,M-1.
+$$</p>
+<p>This turns the problem into a Mixed-Integer Linear Program (MILP). Gurobi handles the discrete nature via branch-and-bound, ensuring the resulting commands map directly to real thruster states without relaxation to continuous thrust.</p>
+</section>
+<section id="state-constraints">
+<h2>5.5.3 State Constraints<a class="headerlink" href="#state-constraints" title="Link to this heading"></a></h2>
+<p>Physical safety limits constrain the predicted states throughout the horizon:</p>
+<ul class="simple">
+<li><p><strong>Position bounds:</strong> $-3.0 \le p_x, p_y \le 3.0$ m (6 m × 6 m test area, ensuring OptiTrack visibility).</p></li>
+<li><p><strong>Velocity bounds:</strong> $-0.25 \le v_x, v_y \le 0.25$ m/s; this cap allows brisk maneuvers but protects hardware.</p></li>
+<li><p><strong>Angular-rate bound:</strong> $- \pi/2 \le \omega \le \pi/2$ rad/s (±90°/s) to avoid excessive spin.</p></li>
+<li><p><strong>Angle bound:</strong> $-2\pi \le \theta \le 2\pi$ rad; wrap-around logic keeps the optimizer from taking unnecessarily long rotation paths.</p></li>
+</ul>
+<p>All constraints are linear inequalities, making them compatible with the MILP formulation and solvable by Gurobi.</p>
+</section>
+</section>
+<section id="chapter-5-6-complete-milp-formulation">
+<h1>Chapter 5.6 — Complete MILP Formulation<a class="headerlink" href="#chapter-5-6-complete-milp-formulation" title="Link to this heading"></a></h1>
+<section id="summary">
+<h2>5.6.1 Summary<a class="headerlink" href="#summary" title="Link to this heading"></a></h2>
+<p><strong>Decision variables</strong></p>
+<ul class="simple">
+<li><p>Predicted states $\mathbf{x}_k$ for $k = 0,\ldots,N$ (continuous, 6-D).</p></li>
+<li><p>Control inputs $\mathbf{u}_k$ for $k = 0,\ldots,M-1$ (binary, 8-D).</p></li>
+<li><p>Switching indicators $s_{k,i}$ (binary) if the switching penalty is enabled.</p></li>
+</ul>
+<p><strong>Objective</strong></p>
+<p>$$
+\min J_{\text{total}} = \sum_{k=1}^{N} (\mathbf{x}<em>k - \mathbf{x}</em>{\text{ref}})^T \mathbf{Q} (\mathbf{x}<em>k - \mathbf{x}</em>{\text{ref}}) + \sum_{k=0}^{M-1} \mathbf{u}<em>k^T \mathbf{R} \mathbf{u}<em>k + R</em>{\text{switch}} \sum</em>{k=0}^{M-1} \sum_{i=1}^{8} s_{k,i}.
+$$</p>
+<p><strong>Constraints</strong></p>
+<ol class="arabic simple">
+<li><p>Initial condition: $\mathbf{x}<em>0 = \mathbf{x}</em>{\text{measured}}$.</p></li>
+<li><p>Dynamics: $\mathbf{x}_{k+1} = \mathbf{A}_k \mathbf{x}_k + \mathbf{B}_k \mathbf{u}_k$ for $k = 0,\ldots,N-1$.</p></li>
+<li><p>Binary actuation: $u_{k,i} \in {0,1}$ for $i = 1,\ldots,8$, $k = 0,\ldots,M-1$.</p></li>
+<li><p>Switching linearization (if $R_{\text{switch}} &gt; 0$):
+$$
+s_{k,i} \ge u_{k,i} - u_{k-1,i}, \qquad
+s_{k,i} \ge u_{k-1,i} - u_{k,i}.
+$$</p></li>
+<li><p>State bounds: $\mathbf{x}_{\min} \le \mathbf{x}<em>k \le \mathbf{x}</em>{\max}$ for $k = 1,\ldots,N$.</p></li>
+</ol>
+<p>This MILP encapsulates the linearized dynamics, hard actuator limits, and safety bounds while solving for optimal binary thruster sequences each control cycle.</p>
+</section>
+<section id="problem-size">
+<h2>5.6.2 Problem Size<a class="headerlink" href="#problem-size" title="Link to this heading"></a></h2>
+<p>With the nominal horizons ($N = 15$, $M = 12$):</p>
+<ul class="simple">
+<li><p>Continuous states: $(N+1) \times 6 = 16 \times 6 = 96$ variables.</p></li>
+<li><p>Binary controls: $M \times 8 = 12 \times 8 = 96$ variables.</p></li>
+<li><p>Binary switching indicators (if enabled): another $96$.</p></li>
+</ul>
+<p>Constraints:</p>
+<ul class="simple">
+<li><p>Initial condition: 6 equalities.</p></li>
+<li><p>Dynamics: $N \times 6 = 15 \times 6 = 90$ equalities.</p></li>
+<li><p>State bounds: $N \times 12 = 15 \times 12 = 180$ inequalities (upper/lower bounds).</p></li>
+<li><p>Switching linearization (if enabled): $M \times 8 \times 2 = 192$ inequalities.</p></li>
+</ul>
+<p>Totals: 96 continuous + 96 binary variables with 96 equality + 180 inequality constraints (276 total). If switching penalties are active, binaries rise to 192 and inequalities to 372. The linear growth with $N$ and $M$ keeps the model solvable within the 50 ms time budget.</p>
+</section>
+</section>
+<section id="chapter-5-7-solver-details">
+<h1>Chapter 5.7 — Solver Details<a class="headerlink" href="#chapter-5-7-solver-details" title="Link to this heading"></a></h1>
+<section id="gurobi-optimizer-configuration">
+<h2>5.7.1 Gurobi Optimizer Configuration<a class="headerlink" href="#gurobi-optimizer-configuration" title="Link to this heading"></a></h2>
+<p>The controller uses Gurobi 12.0.2. Key parameters are:</p>
+<ul class="simple">
+<li><p><strong>TimeLimit = 0.05 s:</strong> ensures a solution before the next 60 ms control tick; Gurobi returns the best found solution if time expires.</p></li>
+<li><p><strong>MIPGap = 1%:</strong> allows termination within 1% of optimality, trading a sliver of performance for faster solves.</p></li>
+<li><p><strong>MIPFocus = 1:</strong> prioritizes finding feasible solutions quickly over proving optimality.</p></li>
+<li><p><strong>Heuristics = 0.01:</strong> caps heuristic effort at 1% of solve time, minimizing overhead on this small model.</p></li>
+<li><p><strong>Cuts = 1:</strong> enables moderate cutting planes to tighten LP relaxations without excessive cost.</p></li>
+<li><p><strong>Presolve = 2:</strong> aggressive presolve removes redundant variables/constraints before branch-and-bound.</p></li>
+<li><p><strong>Threads = 1:</strong> single-threaded execution yields more predictable latency than multi-threaded runs on this problem size.</p></li>
+<li><p><strong>ImproveStartTime = 0.6 × TimeLimit:</strong> after 60% of the time budget, the solver pivots from finding better solutions to improving optimality proofs.</p></li>
+</ul>
+<p>These settings were tuned empirically to balance solution quality with consistent real-time performance; in practice solve times remain well below the 50 ms limit.</p>
+</section>
+<section id="warm-starting-strategy">
+<h2>5.7.2 Warm Starting Strategy<a class="headerlink" href="#warm-starting-strategy" title="Link to this heading"></a></h2>
+<p>Gurobi supports warm starts, so the MPC reuses the previous solution shifted forward in time:</p>
+<ul class="simple">
+<li><p><strong>State trajectory:</strong> $\mathbf{x}^{\text{init}}<em>j = \mathbf{x}^{\text{prev}}</em>{j+1}$ for $j = 0,\ldots,N-1$, with $\mathbf{x}^{\text{init}}_N = \mathbf{x}^{\text{prev}}_N$.</p></li>
+<li><p><strong>Control sequence:</strong> $\mathbf{u}^{\text{init}}<em>j = \mathbf{u}^{\text{prev}}</em>{j+1}$ for $j = 0,\ldots,M-2$, and $\mathbf{u}^{\text{init}}<em>{M-1} = \mathbf{u}^{\text{prev}}</em>{M-1}$.</p></li>
+</ul>
+<p>Providing this initial guess typically places Gurobi close to the new optimum, reduces branch-and-bound effort, and smooths the thruster commands between control cycles.</p>
+</section>
+</section>
+<section id="chapter-5-8-implementation-architecture">
+<h1>Chapter 5.8 — Implementation Architecture<a class="headerlink" href="#chapter-5-8-implementation-architecture" title="Link to this heading"></a></h1>
+<section id="persistent-model-approach">
+<h2>5.8.1 Persistent Model Approach<a class="headerlink" href="#persistent-model-approach" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">SatelliteMPCOptimized</span></code> builds the MILP once at startup and reuses it each cycle, updating only the numerical data. This avoids recreating variables and constraints every 60 ms.</p>
+<p><strong>Model construction (startup):</strong></p>
+<ol class="arabic simple">
+<li><p>Create decision variables (states, controls, optional switching indicators).</p></li>
+<li><p>Add structural constraints (dynamics, bounds, switching).</p></li>
+<li><p>Define the objective expression.</p></li>
+<li><p>Configure solver parameters (Section 5.7).</p></li>
+</ol>
+<p><strong>Per-cycle updates:</strong></p>
+<ol class="arabic simple">
+<li><p>Set the initial condition $\mathbf{x}<em>0 = \mathbf{x}</em>{\text{measured}}$.</p></li>
+<li><p>Refresh $\mathbf{A}_k, \mathbf{B}_k$ with the latest linearization.</p></li>
+<li><p>Update the reference trajectory $\mathbf{x}_{\text{ref}}$.</p></li>
+<li><p>Apply adaptive velocity weights if inside the damping zone.</p></li>
+<li><p>Apply warm-start values from the previous solution.</p></li>
+</ol>
+<p>This persistent approach eliminates the overhead of rebuilding the model, keeping each control iteration within the real-time budget.</p>
+</section>
+<section id="angle-wraparound-handling">
+<h2>5.8.2 Angle Wraparound Handling<a class="headerlink" href="#angle-wraparound-handling" title="Link to this heading"></a></h2>
+<p>Angles repeat every $2\pi$ radians, so a target heading of −170° is equivalent to +190°. Without preprocessing, the optimizer might choose the long way around. Before each solve we adjust the target angle to fall within ±π of the current angle:</p>
+<p>$$
+\theta_{\text{ref}}^{\text{adjusted}} = \theta_{\text{current}} + \operatorname{wrap}(\theta_{\text{ref}} - \theta_{\text{current}}),
+$$</p>
+<p>where $\operatorname{wrap}(\alpha) = \operatorname{atan2}(\sin\alpha, \cos\alpha)$ returns an angle in $[-\pi, \pi]$. This guarantees the MPC commands the shortest rotation needed to align with the desired heading.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Aevar Oefjoerd.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,1038 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Development Guide &mdash; Satellite Thruster Control System</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Testing Guide" href="TESTING_GUIDE.html" />
+    <link rel="prev" title="Satellite Thruster Control System - Architecture Documentation" href="ARCHITECTURE.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Satellite Thruster Control
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="ARCHITECTURE.html">Satellite Thruster Control System - Architecture Documentation</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Development Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#table-of-contents">Table of Contents</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#quick-start-for-development">Quick Start for Development</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#setup">Setup</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#verify-everything-works">Verify Everything Works</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#project-structure">Project Structure</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#key-design-principles">Key Design Principles</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#code-style-guidelines">Code Style Guidelines</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#python-style-pep-8">Python Style (PEP 8)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#guidelines">Guidelines</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#working-with-data-and-csv-logging">Working with Data and CSV Logging</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#csv-data-format">CSV Data Format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#adding-data-to-logs">Adding Data to Logs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#modifying-csv-format">Modifying CSV Format</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#testing-your-changes">Testing Your Changes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#running-tests">Running Tests</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#writing-tests">Writing Tests</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#testing-workflow">Testing Workflow</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#adding-new-features">Adding New Features</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#example-adding-a-new-mission-type">Example: Adding a New Mission Type</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#step-1-define-mission-in-mission-py">Step 1: Define Mission in <code class="docutils literal notranslate"><span class="pre">mission.py</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-2-add-logic-in-simulation-py-and-real-py">Step 2: Add Logic in <code class="docutils literal notranslate"><span class="pre">simulation.py</span></code> and <code class="docutils literal notranslate"><span class="pre">real.py</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-3-add-helper-function-in-mission-py">Step 3: Add Helper Function in <code class="docutils literal notranslate"><span class="pre">mission.py</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-4-update-visualize-py">Step 4: Update <code class="docutils literal notranslate"><span class="pre">visualize.py</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-5-add-tests-in-tests-test-mission-py">Step 5: Add Tests in <code class="docutils literal notranslate"><span class="pre">tests/test_mission.py</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-6-add-configuration-if-needed">Step 6: Add Configuration (if needed)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-7-update-menu">Step 7: Update Menu</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-8-document">Step 8: Document</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-9-test">Step 9: Test</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#modifying-parameters">Modifying Parameters</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#where-parameters-live">Where Parameters Live</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id1">Guidelines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#adding-new-parameters">Adding New Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#validation">Validation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#debugging">Debugging</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#using-print-statements">Using Print Statements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#interactive-debugging">Interactive Debugging</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#inspect-test-behavior">Inspect Test Behavior</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#performance-profiling">Performance Profiling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#simulation-debugging">Simulation Debugging</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#git-workflow">Git Workflow</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#working-with-your-fork">Working with Your Fork</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#making-changes-in-your-fork">Making Changes in Your Fork</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#commit-message-guidelines">Commit Message Guidelines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#before-committing">Before Committing</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#contributing">Contributing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#for-your-own-fork">For Your Own Fork</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#code-quality-checklist">Code Quality Checklist</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#adding-tests">Adding Tests</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#documentation">Documentation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reporting-bugs-back">Reporting Bugs Back</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#common-development-tasks">Common Development Tasks</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#running-simulation-with-debug-output">Running Simulation with Debug Output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#testing-new-physics-parameters">Testing New Physics Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#comparing-changes">Comparing Changes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reverting-changes">Reverting Changes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#troubleshooting-development">Troubleshooting Development</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#import-errors">Import Errors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#test-discovery-issues">Test Discovery Issues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#type-checking-issues">Type Checking Issues</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#resources">Resources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#related-documentation">Related Documentation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="TESTING_GUIDE.html">Testing Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TROUBLESHOOTING.html">Troubleshooting Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/modules.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="SIMULATION_LOOP.html">Simulation Loop Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html">CSV Data Format Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html#detailed-data-log">Detailed Data Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html#terminal-log">Terminal Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="PHYSICS_COMPARISON.html">Physics Engine Comparison: Custom vs MuJoCo</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Satellite Thruster Control</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Development Guide</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/DEVELOPMENT_GUIDE.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="development-guide">
+<h1>Development Guide<a class="headerlink" href="#development-guide" title="Link to this heading"></a></h1>
+<p>This guide is for developers who want to extend or modify this project for their own research.</p>
+<p><strong>Note</strong>: This is a personal research project, and pull requests are not accepted. If you want to make modifications, please fork the repository and work on your own copy. See <a class="reference internal" href="#.github/CONTRIBUTING.md"><span class="xref myst">CONTRIBUTING.md</span></a> for details.</p>
+<hr class="docutils" />
+<section id="table-of-contents">
+<h2>Table of Contents<a class="headerlink" href="#table-of-contents" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="#quick-start-for-development"><span class="xref myst">Quick Start for Development</span></a></p></li>
+<li><p><a class="reference internal" href="#project-structure"><span class="xref myst">Project Structure</span></a></p></li>
+<li><p><a class="reference internal" href="#code-style-guidelines"><span class="xref myst">Code Style Guidelines</span></a></p></li>
+<li><p><a class="reference internal" href="#working-with-data-and-csv-logging"><span class="xref myst">Working with Data and CSV Logging</span></a></p></li>
+<li><p><a class="reference internal" href="#testing-your-changes"><span class="xref myst">Testing Your Changes</span></a></p></li>
+<li><p><a class="reference internal" href="#adding-new-features"><span class="xref myst">Adding New Features</span></a></p></li>
+<li><p><a class="reference internal" href="#modifying-parameters"><span class="xref myst">Modifying Parameters</span></a></p></li>
+<li><p><a class="reference external" href="https://numpy.org/doc/stable/dev/development_environment.html#debugging" title="NumPy 2.4"><span class="xref myst">Debugging</span></a></p></li>
+<li><p><a class="reference internal" href="#git-workflow"><span class="xref myst">Git Workflow</span></a></p></li>
+<li><p><a class="reference external" href="https://numpy.org/doc/stable/dev/howto-docs.html#contributing" title="NumPy 2.4"><span class="xref myst">Contributing</span></a></p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="quick-start-for-development">
+<h2>Quick Start for Development<a class="headerlink" href="#quick-start-for-development" title="Link to this heading"></a></h2>
+<section id="setup">
+<h3>Setup<a class="headerlink" href="#setup" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Clone YOUR FORK of the repository</span>
+<span class="c1"># (Fork the repo on GitHub first if you haven&#39;t already)</span>
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/YOUR-USERNAME/mpc-air-bearing-satellite.git
+<span class="nb">cd</span><span class="w"> </span>mpc-air-bearing-satellite
+
+<span class="c1"># Create virtual environment (optional but recommended)</span>
+python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>venv
+<span class="nb">source</span><span class="w"> </span>venv/bin/activate<span class="w">  </span><span class="c1"># On Windows: venv\Scripts\activate</span>
+
+<span class="c1"># Install runtime dependencies</span>
+pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+
+<span class="c1"># Install development tools</span>
+pip<span class="w"> </span>install<span class="w"> </span>pytest<span class="w"> </span>pytest-cov<span class="w"> </span>black<span class="w"> </span>isort<span class="w"> </span>flake8<span class="w"> </span>mypy
+</pre></div>
+</div>
+</section>
+<section id="verify-everything-works">
+<h3>Verify Everything Works<a class="headerlink" href="#verify-everything-works" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Run tests</span>
+pytest<span class="w"> </span>-v
+
+<span class="c1"># Test simulation</span>
+python3<span class="w"> </span>simulation.py
+
+<span class="c1"># Check code quality</span>
+flake8<span class="w"> </span>.
+mypy<span class="w"> </span>.
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="project-structure">
+<h2>Project Structure<a class="headerlink" href="#project-structure" title="Link to this heading"></a></h2>
+<p>For a complete project structure and design overview, see <a class="reference internal" href="ARCHITECTURE.html"><span class="std std-doc">ARCHITECTURE.md</span></a>.</p>
+<section id="key-design-principles">
+<h3>Key Design Principles<a class="headerlink" href="#key-design-principles" title="Link to this heading"></a></h3>
+<ol class="arabic">
+<li><p><strong>Centralized Configuration</strong>: All parameters in <code class="docutils literal notranslate"><span class="pre">config/</span></code> package</p>
+<ul class="simple">
+<li><p>Never hardcode parameters in other files</p></li>
+<li><p>Import configuration where needed</p></li>
+</ul>
+</li>
+<li><p><strong>Modular Architecture</strong>: Each file has a single responsibility</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mpc.py</span></code>: Optimization only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">model.py</span></code>: Physics only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulation.py</span></code>: Control loop only</p></li>
+</ul>
+</li>
+<li><p><strong>Type Hints</strong>: All functions should have type hints</p>
+<ul class="simple">
+<li><p>Enables static analysis and IDE support</p></li>
+<li><p>Catch errors before runtime</p></li>
+</ul>
+</li>
+<li><p><strong>Docstrings</strong>: Google-style docstrings for all classes and functions</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">my_function</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Brief description.</span>
+
+<span class="sd">    Longer description if needed.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        x: Description of x</span>
+<span class="sd">        y: Description of y</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Description of return value</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: If x is negative</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span>
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+</section>
+<hr class="docutils" />
+<section id="code-style-guidelines">
+<h2>Code Style Guidelines<a class="headerlink" href="#code-style-guidelines" title="Link to this heading"></a></h2>
+<section id="python-style-pep-8">
+<h3>Python Style (PEP 8)<a class="headerlink" href="#python-style-pep-8" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Auto-format code</span>
+black<span class="w"> </span>.
+
+<span class="c1"># Sort imports</span>
+isort<span class="w"> </span>.
+
+<span class="c1"># Check style</span>
+flake8<span class="w"> </span>.
+</pre></div>
+</div>
+</section>
+<section id="guidelines">
+<h3>Guidelines<a class="headerlink" href="#guidelines" title="Link to this heading"></a></h3>
+<ul>
+<li><p><strong>Line length</strong>: Maximum 100 characters</p></li>
+<li><p><strong>Naming</strong>:</p>
+<ul class="simple">
+<li><p>Classes: <code class="docutils literal notranslate"><span class="pre">PascalCase</span></code> (e.g., <code class="docutils literal notranslate"><span class="pre">SatelliteConfig</span></code>)</p></li>
+<li><p>Functions: <code class="docutils literal notranslate"><span class="pre">snake_case</span></code> (e.g., <code class="docutils literal notranslate"><span class="pre">calculate_thrust</span></code>)</p></li>
+<li><p>Constants: <code class="docutils literal notranslate"><span class="pre">UPPER_CASE</span></code> (e.g., <code class="docutils literal notranslate"><span class="pre">CONTROL_DT</span></code>)</p></li>
+<li><p>Private: Leading underscore (e.g., <code class="docutils literal notranslate"><span class="pre">_helper_function</span></code>)</p></li>
+</ul>
+</li>
+<li><p><strong>Imports</strong>: Group in order:</p>
+<ol class="arabic simple">
+<li><p>Standard library (<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">os</span></code>, <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">sys</span></code>)</p></li>
+<li><p>Third-party (<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">numpy</span></code>, <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">pandas</span></code>)</p></li>
+<li><p>Local (<code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">config</span> <span class="pre">import</span> <span class="pre">SatelliteConfig</span></code>)</p></li>
+</ol>
+</li>
+<li><p><strong>Functions</strong>: Keep &lt; 50 lines when possible</p>
+<ul class="simple">
+<li><p>Break into smaller functions</p></li>
+<li><p>Each function does one thing</p></li>
+</ul>
+</li>
+<li><p><strong>Comments</strong>: Explain <em>why</em>, not <em>what</em></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Good</span>
+<span class="c1"># MPC requires linearization around current state for optimization</span>
+<span class="n">A_lin</span> <span class="o">=</span> <span class="n">compute_linearization</span><span class="p">(</span><span class="n">x_current</span><span class="p">)</span>
+
+<span class="c1"># Avoid</span>
+<span class="c1"># Compute linearization</span>
+<span class="n">A_lin</span> <span class="o">=</span> <span class="n">compute_linearization</span><span class="p">(</span><span class="n">x_current</span><span class="p">)</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="working-with-data-and-csv-logging">
+<h2>Working with Data and CSV Logging<a class="headerlink" href="#working-with-data-and-csv-logging" title="Link to this heading"></a></h2>
+<section id="csv-data-format">
+<h3>CSV Data Format<a class="headerlink" href="#csv-data-format" title="Link to this heading"></a></h3>
+<p>Both simulation and real hardware produce identical CSV output with 45 columns per row:</p>
+<p><strong>Detailed Data Log</strong>: <code class="docutils literal notranslate"><span class="pre">simulation_data.csv</span></code></p>
+<ul class="simple">
+<li><p>Contains full control loop data with all state variables, MPC info, and commands</p></li>
+<li><p>45 columns of timestep data</p></li>
+<li><p>Organized into categories: Timing &amp; Control, Telemetry, Current State, Target State, Tracking Error, MPC Performance, Command Output, Loop Performance</p></li>
+</ul>
+<p><strong>Terminal Log</strong>: <code class="docutils literal notranslate"><span class="pre">simulation_terminal_log.csv</span></code></p>
+<ul class="simple">
+<li><p>Human-readable status messages</p></li>
+<li><p>8 columns per row</p></li>
+</ul>
+<p>For complete column definitions and descriptions, see <a class="reference internal" href="CSV_FORMAT.html"><span class="std std-doc">CSV_FORMAT.md</span></a>.</p>
+</section>
+<section id="adding-data-to-logs">
+<h3>Adding Data to Logs<a class="headerlink" href="#adding-data-to-logs" title="Link to this heading"></a></h3>
+<p>Use the <code class="docutils literal notranslate"><span class="pre">DataLogger</span></code> class in <code class="docutils literal notranslate"><span class="pre">data_logger.py</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">data_logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataLogger</span>
+
+<span class="c1"># Create logger for simulation or real mode</span>
+<span class="n">logger</span> <span class="o">=</span> <span class="n">DataLogger</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">&quot;simulation&quot;</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">set_save_path</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">&quot;./Data/Simulation/test_run&quot;</span><span class="p">))</span>
+
+<span class="c1"># Log each control loop iteration</span>
+<span class="n">entry</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;Step&quot;</span><span class="p">:</span> <span class="n">step_count</span><span class="p">,</span>
+    <span class="s2">&quot;Control_Time&quot;</span><span class="p">:</span> <span class="n">current_time</span><span class="p">,</span>
+    <span class="s2">&quot;Current_X&quot;</span><span class="p">:</span> <span class="n">x_position</span><span class="p">,</span>
+    <span class="s2">&quot;Current_Y&quot;</span><span class="p">:</span> <span class="n">y_position</span><span class="p">,</span>
+    <span class="c1"># ... other 41 columns ...</span>
+<span class="p">}</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">log_entry</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>
+
+<span class="c1"># Save to CSV when done</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">save_csv_data</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>Important</strong>: Always include all expected columns in log entries. Missing columns will appear as empty fields in the CSV.</p>
+</section>
+<section id="modifying-csv-format">
+<h3>Modifying CSV Format<a class="headerlink" href="#modifying-csv-format" title="Link to this heading"></a></h3>
+<p>To change CSV format:</p>
+<ol class="arabic simple">
+<li><p><strong>Update column definitions</strong>: Edit <code class="docutils literal notranslate"><span class="pre">_get_simulation_headers()</span></code> and <code class="docutils literal notranslate"><span class="pre">_get_real_headers()</span></code> in <code class="docutils literal notranslate"><span class="pre">data_logger.py</span></code></p>
+<ul class="simple">
+<li><p>Both must remain identical for consistent comparison between sim and hardware</p></li>
+</ul>
+</li>
+<li><p><strong>Update column formatting</strong>: Modify <code class="docutils literal notranslate"><span class="pre">_format_value()</span></code> for precision/format rules</p></li>
+<li><p><strong>Update documentation</strong>: Reflect changes in <a class="reference internal" href="CSV_FORMAT.html"><span class="std std-doc">CSV_FORMAT.md</span></a></p></li>
+<li><p><strong>Update tests</strong>: Modify <code class="docutils literal notranslate"><span class="pre">tests/test_data_logger.py</span></code> to verify new format</p></li>
+<li><p><strong>Update data collection</strong>: Ensure <code class="docutils literal notranslate"><span class="pre">simulation.py</span></code> populates new columns</p></li>
+</ol>
+</section>
+</section>
+<hr class="docutils" />
+<section id="testing-your-changes">
+<h2>Testing Your Changes<a class="headerlink" href="#testing-your-changes" title="Link to this heading"></a></h2>
+<section id="running-tests">
+<h3>Running Tests<a class="headerlink" href="#running-tests" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Run all tests</span>
+pytest
+
+<span class="c1"># Run specific test file</span>
+pytest<span class="w"> </span>tests/test_model.py
+
+<span class="c1"># Run specific test function</span>
+pytest<span class="w"> </span>tests/test_model.py::test_physics_conservation
+
+<span class="c1"># Run with verbose output</span>
+pytest<span class="w"> </span>-v
+
+<span class="c1"># Run with coverage report</span>
+pytest<span class="w"> </span>--cov<span class="o">=</span>.<span class="w"> </span>--cov-report<span class="o">=</span>html
+<span class="c1"># Open htmlcov/index.html to view coverage</span>
+</pre></div>
+</div>
+</section>
+<section id="writing-tests">
+<h3>Writing Tests<a class="headerlink" href="#writing-tests" title="Link to this heading"></a></h3>
+<p>Create a new test file following existing patterns:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># tests/test_myfeature.py</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">config</span><span class="w"> </span><span class="kn">import</span> <span class="n">SatelliteConfig</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">myfeature</span><span class="w"> </span><span class="kn">import</span> <span class="n">my_function</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TestMyFeature</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Test suite for my new feature.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_basic_functionality</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Test basic case.&quot;&quot;&quot;</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">my_function</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">result</span> <span class="o">==</span> <span class="mi">3</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_edge_case</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Test edge case.&quot;&quot;&quot;</span>
+        <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+            <span class="n">my_function</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+    <span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sample_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Provide sample data for tests.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">SatelliteConfig</span><span class="o">.</span><span class="n">get_satellite_params</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_with_fixture</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sample_data</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Test using fixture.&quot;&quot;&quot;</span>
+        <span class="k">assert</span> <span class="n">sample_data</span><span class="p">[</span><span class="s1">&#39;mass&#39;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span>
+</pre></div>
+</div>
+</section>
+<section id="testing-workflow">
+<h3>Testing Workflow<a class="headerlink" href="#testing-workflow" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 1. Make changes to code</span>
+<span class="c1"># (Edit simulation.py, model.py, etc.)</span>
+
+<span class="c1"># 2. Run tests to catch regressions</span>
+pytest
+
+<span class="c1"># 3. Test in simulation before hardware</span>
+python3<span class="w"> </span>simulation.py
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="adding-new-features">
+<h2>Adding New Features<a class="headerlink" href="#adding-new-features" title="Link to this heading"></a></h2>
+<section id="example-adding-a-new-mission-type">
+<h3>Example: Adding a New Mission Type<a class="headerlink" href="#example-adding-a-new-mission-type" title="Link to this heading"></a></h3>
+<p><strong>Goal</strong>: Add “Spiral Navigation” mission</p>
+<section id="step-1-define-mission-in-mission-py">
+<h4>Step 1: Define Mission in <code class="docutils literal notranslate"><span class="pre">mission.py</span></code><a class="headerlink" href="#step-1-define-mission-in-mission-py" title="Link to this heading"></a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">configure_spiral_mission</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Configure spiral navigation mission.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        dict: Mission configuration</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">mission</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s1">&#39;type&#39;</span><span class="p">:</span> <span class="s1">&#39;spiral&#39;</span><span class="p">,</span>
+        <span class="s1">&#39;start&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+        <span class="s1">&#39;center&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+        <span class="s1">&#39;radius_min&#39;</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span>
+        <span class="s1">&#39;radius_max&#39;</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">,</span>
+        <span class="s1">&#39;revolutions&#39;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+        <span class="s1">&#39;speed&#39;</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span>  <span class="c1"># m/s target speed</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="n">mission</span>
+</pre></div>
+</div>
+</section>
+<section id="step-2-add-logic-in-simulation-py-and-real-py">
+<h4>Step 2: Add Logic in <code class="docutils literal notranslate"><span class="pre">simulation.py</span></code> and <code class="docutils literal notranslate"><span class="pre">real.py</span></code><a class="headerlink" href="#step-2-add-logic-in-simulation-py-and-real-py" title="Link to this heading"></a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">update_simulation</span><span class="p">():</span>
+    <span class="c1"># ... existing code ...</span>
+
+    <span class="k">if</span> <span class="n">mission_config</span><span class="p">[</span><span class="s1">&#39;type&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;spiral&#39;</span><span class="p">:</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="n">compute_spiral_target</span><span class="p">(</span>
+            <span class="n">mission_config</span><span class="p">,</span>
+            <span class="n">current_state</span><span class="p">,</span>
+            <span class="n">elapsed_time</span>
+        <span class="p">)</span>
+        <span class="c1"># Rest of control loop with new target</span>
+</pre></div>
+</div>
+</section>
+<section id="step-3-add-helper-function-in-mission-py">
+<h4>Step 3: Add Helper Function in <code class="docutils literal notranslate"><span class="pre">mission.py</span></code><a class="headerlink" href="#step-3-add-helper-function-in-mission-py" title="Link to this heading"></a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">compute_spiral_target</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">time</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute target position for spiral trajectory.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        config: Spiral mission configuration</span>
+<span class="sd">        state: Current satellite state</span>
+<span class="sd">        time: Elapsed time in mission</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        tuple: (x, y, yaw) target position</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Implement spiral math here</span>
+    <span class="k">pass</span>
+</pre></div>
+</div>
+</section>
+<section id="step-4-update-visualize-py">
+<h4>Step 4: Update <code class="docutils literal notranslate"><span class="pre">visualize.py</span></code><a class="headerlink" href="#step-4-update-visualize-py" title="Link to this heading"></a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">visualize_spiral_mission</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Visualize spiral mission results.&quot;&quot;&quot;</span>
+    <span class="c1"># Add spiral-specific overlays</span>
+    <span class="c1"># Plot trajectory over time</span>
+    <span class="k">pass</span>
+</pre></div>
+</div>
+</section>
+<section id="step-5-add-tests-in-tests-test-mission-py">
+<h4>Step 5: Add Tests in <code class="docutils literal notranslate"><span class="pre">tests/test_mission.py</span></code><a class="headerlink" href="#step-5-add-tests-in-tests-test-mission-py" title="Link to this heading"></a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_spiral_target_computation</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Test spiral target calculation.&quot;&quot;&quot;</span>
+    <span class="n">config</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;center&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="s1">&#39;radius_min&#39;</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s1">&#39;radius_max&#39;</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">}</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;x&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;y&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+
+    <span class="n">target</span> <span class="o">=</span> <span class="n">compute_spiral_target</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">target</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span>  <span class="c1"># x, y, yaw</span>
+</pre></div>
+</div>
+</section>
+<section id="step-6-add-configuration-if-needed">
+<h4>Step 6: Add Configuration (if needed)<a class="headerlink" href="#step-6-add-configuration-if-needed" title="Link to this heading"></a></h4>
+<p>Edit <code class="docutils literal notranslate"><span class="pre">config/</span></code> as needed:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># config/mission_state.py</span>
+<span class="n">SPIRAL_SPEED</span> <span class="o">=</span> <span class="mf">0.5</span>  <span class="c1"># m/s</span>
+<span class="n">SPIRAL_REVOLUTIONS</span> <span class="o">=</span> <span class="mi">2</span>
+</pre></div>
+</div>
+</section>
+<section id="step-7-update-menu">
+<h4>Step 7: Update Menu<a class="headerlink" href="#step-7-update-menu" title="Link to this heading"></a></h4>
+<p>Edit <code class="docutils literal notranslate"><span class="pre">simulation.py</span></code> to add menu option:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;3. Spiral Navigation&quot;</span><span class="p">)</span>
+<span class="c1"># ... handle selection ...</span>
+</pre></div>
+</div>
+</section>
+<section id="step-8-document">
+<h4>Step 8: Document<a class="headerlink" href="#step-8-document" title="Link to this heading"></a></h4>
+<p>Update <a class="reference internal" href="#README.md"><span class="xref myst">README.md</span></a> mission types section with new mission description.</p>
+</section>
+<section id="step-9-test">
+<h4>Step 9: Test<a class="headerlink" href="#step-9-test" title="Link to this heading"></a></h4>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Run new tests</span>
+pytest<span class="w"> </span>tests/test_mission.py
+
+<span class="c1"># Test in simulation</span>
+python3<span class="w"> </span>simulation.py
+<span class="c1"># Select: 3. Spiral Navigation</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<hr class="docutils" />
+<section id="modifying-parameters">
+<h2>Modifying Parameters<a class="headerlink" href="#modifying-parameters" title="Link to this heading"></a></h2>
+<section id="where-parameters-live">
+<h3>Where Parameters Live<a class="headerlink" href="#where-parameters-live" title="Link to this heading"></a></h3>
+<p>All parameters should be in <code class="docutils literal notranslate"><span class="pre">config/</span></code> package:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>config/
+├── physics.py        # Mass, inertia, thruster positions, forces
+├── timing.py         # Control rate, simulation step, stabilization times
+├── mpc_params.py     # Horizons, cost weights, constraints
+├── camera.py         # Camera settings (if used)
+├── mission_state.py  # Mission-specific parameters
+├── constants.py      # System constants
+└── obstacles.py      # Obstacle definitions
+</pre></div>
+</div>
+</section>
+<section id="id1">
+<h3>Guidelines<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
+<ol class="arabic">
+<li><p><strong>Never hardcode values</strong> in other files</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Good</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">config</span><span class="w"> </span><span class="kn">import</span> <span class="n">SatelliteConfig</span>
+<span class="n">mass</span> <span class="o">=</span> <span class="n">SatelliteConfig</span><span class="o">.</span><span class="n">get_satellite_params</span><span class="p">()[</span><span class="s1">&#39;mass&#39;</span><span class="p">]</span>
+
+<span class="c1"># Bad</span>
+<span class="n">mass</span> <span class="o">=</span> <span class="mf">12.5</span>  <span class="c1"># Hardcoded!</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>Group related parameters</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Good - related parameters together</span>
+<span class="n">MPC_PREDICTION_HORIZON</span> <span class="o">=</span> <span class="mi">15</span>
+<span class="n">MPC_CONTROL_HORIZON</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="n">MPC_SOLVER_TIME_LIMIT</span> <span class="o">=</span> <span class="mf">0.04</span>
+
+<span class="c1"># Bad - scattered around</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>Use descriptive names</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Good</span>
+<span class="n">VELOCITY_THRESHOLD_FOR_DAMPING</span> <span class="o">=</span> <span class="mf">0.03</span>  <span class="c1"># m/s</span>
+
+<span class="c1"># Unclear</span>
+<span class="n">V_THRESH</span> <span class="o">=</span> <span class="mf">0.03</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>Include units in comments</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">MASS</span> <span class="o">=</span> <span class="mf">12.5</span>  <span class="c1"># kg</span>
+<span class="n">CONTROL_DT</span> <span class="o">=</span> <span class="mf">0.01</span>  <span class="c1"># seconds</span>
+<span class="n">MAX_VELOCITY</span> <span class="o">=</span> <span class="mf">2.0</span>  <span class="c1"># m/s</span>
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+<section id="adding-new-parameters">
+<h3>Adding New Parameters<a class="headerlink" href="#adding-new-parameters" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># In config/physics.py</span>
+<span class="n">NEW_PARAMETER</span> <span class="o">=</span> <span class="mf">1.5</span>  <span class="c1"># units</span>
+
+<span class="c1"># Then use everywhere:</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">config</span><span class="w"> </span><span class="kn">import</span> <span class="n">SatelliteConfig</span>
+<span class="n">value</span> <span class="o">=</span> <span class="n">SatelliteConfig</span><span class="o">.</span><span class="n">NEW_PARAMETER</span>
+</pre></div>
+</div>
+</section>
+<section id="validation">
+<h3>Validation<a class="headerlink" href="#validation" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">SatelliteConfig</span></code> class provides parameter validation:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Validate all configuration parameters</span>
+<span class="n">is_valid</span> <span class="o">=</span> <span class="n">SatelliteConfig</span><span class="o">.</span><span class="n">validate_parameters</span><span class="p">()</span>
+
+<span class="c1"># This checks:</span>
+<span class="c1"># - Timing parameters are consistent</span>
+<span class="c1"># - MPC parameters are reasonable</span>
+<span class="c1"># - Physics parameters are valid</span>
+<span class="c1"># - Camera settings are correct</span>
+</pre></div>
+</div>
+<p>You can also add custom validation in your code:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">validate_mission_params</span><span class="p">(</span><span class="n">mission_config</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Validate mission-specific parameters.&quot;&quot;&quot;</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">SatelliteConfig</span><span class="o">.</span><span class="n">get_satellite_params</span><span class="p">()</span>
+
+    <span class="k">assert</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;mass&#39;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;Mass must be positive&quot;</span>
+    <span class="k">assert</span> <span class="n">params</span><span class="p">[</span><span class="s1">&#39;inertia&#39;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;Inertia must be positive&quot;</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s1">&#39;thruster_forces&#39;</span><span class="p">])</span> <span class="o">==</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">&quot;Must have 8 thrusters&quot;</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;✓ Mission parameters valid&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="debugging">
+<h2>Debugging<a class="headerlink" href="#debugging" title="Link to this heading"></a></h2>
+<section id="using-print-statements">
+<h3>Using Print Statements<a class="headerlink" href="#using-print-statements" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+
+<span class="c1"># Configure logging</span>
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">DEBUG</span><span class="p">)</span>
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="c1"># Debug output</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Current state: x=</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2">, y=</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s2">, yaw=</span><span class="si">{</span><span class="n">yaw</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Starting MPC solve&quot;</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Timing violation: </span><span class="si">{</span><span class="n">solve_time</span><span class="si">}</span><span class="s2"> &gt; </span><span class="si">{</span><span class="n">time_limit</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Failed to solve: </span><span class="si">{</span><span class="n">error_msg</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="interactive-debugging">
+<h3>Interactive Debugging<a class="headerlink" href="#interactive-debugging" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Add breakpoint in code</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pdb</span><span class="p">;</span> <span class="n">pdb</span><span class="o">.</span><span class="n">set_trace</span><span class="p">()</span>
+
+<span class="c1"># Or use breakpoint() in Python 3.7+</span>
+<span class="nb">breakpoint</span><span class="p">()</span>
+
+<span class="c1"># Commands</span>
+<span class="c1"># n: next line</span>
+<span class="c1"># s: step into function</span>
+<span class="c1"># c: continue</span>
+<span class="c1"># p variable: print variable</span>
+<span class="c1"># l: list code</span>
+<span class="c1"># h: help</span>
+</pre></div>
+</div>
+</section>
+<section id="inspect-test-behavior">
+<h3>Inspect Test Behavior<a class="headerlink" href="#inspect-test-behavior" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Run test with detailed output</span>
+pytest<span class="w"> </span>tests/test_model.py::test_physics<span class="w"> </span>-v<span class="w"> </span>-s
+
+<span class="c1"># -s: show print/debug output</span>
+<span class="c1"># -v: verbose</span>
+</pre></div>
+</div>
+</section>
+<section id="performance-profiling">
+<h3>Performance Profiling<a class="headerlink" href="#performance-profiling" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cProfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pstats</span>
+
+<span class="c1"># Profile a function</span>
+<span class="n">cProfile</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s1">&#39;my_function()&#39;</span><span class="p">,</span> <span class="s1">&#39;stats&#39;</span><span class="p">)</span>
+
+<span class="c1"># View results</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">pstats</span><span class="o">.</span><span class="n">Stats</span><span class="p">(</span><span class="s1">&#39;stats&#39;</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">sort_stats</span><span class="p">(</span><span class="s1">&#39;cumulative&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">print_stats</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>  <span class="c1"># Top 10 functions</span>
+</pre></div>
+</div>
+</section>
+<section id="simulation-debugging">
+<h3>Simulation Debugging<a class="headerlink" href="#simulation-debugging" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Enable debug logging</span>
+python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;</span>
+<span class="s2">import logging</span>
+<span class="s2">logging.basicConfig(level=logging.DEBUG)</span>
+<span class="s2">exec(open(&#39;simulation.py&#39;).read())</span>
+<span class="s2">&quot;</span>
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="git-workflow">
+<h2>Git Workflow<a class="headerlink" href="#git-workflow" title="Link to this heading"></a></h2>
+<section id="working-with-your-fork">
+<h3>Working with Your Fork<a class="headerlink" href="#working-with-your-fork" title="Link to this heading"></a></h3>
+<p>Since this is a personal research project, <strong>pull requests are not accepted</strong>. If you want to make modifications:</p>
+<ol class="arabic simple">
+<li><p><strong>Fork the repository</strong> on GitHub</p></li>
+<li><p><strong>Clone your fork</strong> locally and make changes</p></li>
+<li><p><strong>Commit your changes</strong> to your fork</p></li>
+<li><p><strong>Report bugs</strong> back as issues if you find problems in the original code</p></li>
+</ol>
+</section>
+<section id="making-changes-in-your-fork">
+<h3>Making Changes in Your Fork<a class="headerlink" href="#making-changes-in-your-fork" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 1. Work on your fork</span>
+<span class="c1"># (You already have cloned and created a branch)</span>
+git<span class="w"> </span>checkout<span class="w"> </span>-b<span class="w"> </span>feature/my-new-feature
+
+<span class="c1"># 2. Make changes and commit</span>
+git<span class="w"> </span>add<span class="w"> </span>.
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;Add new feature: describe what and why&quot;</span>
+
+<span class="c1"># 3. Push to your fork</span>
+git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>feature/my-new-feature
+
+<span class="c1"># 4. To report bugs to the original project:</span>
+<span class="c1"># - Create an issue on GitHub with:</span>
+<span class="c1">#   - Clear description of the problem</span>
+<span class="c1">#   - Steps to reproduce</span>
+<span class="c1">#   - Suggested solution (if you have one)</span>
+<span class="c1"># - The project maintainer will fix verified bugs when available</span>
+</pre></div>
+</div>
+</section>
+<section id="commit-message-guidelines">
+<h3>Commit Message Guidelines<a class="headerlink" href="#commit-message-guidelines" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Prefix</span><span class="p">:</span> <span class="n">brief</span> <span class="n">description</span>
+
+<span class="n">Longer</span> <span class="n">explanation</span> <span class="k">if</span> <span class="n">needed</span><span class="o">.</span> <span class="n">Describe</span><span class="p">:</span>
+<span class="o">-</span> <span class="n">What</span> <span class="n">changed</span>
+<span class="o">-</span> <span class="n">Why</span> <span class="n">it</span> <span class="n">changed</span>
+<span class="o">-</span> <span class="n">How</span> <span class="n">to</span> <span class="n">test</span>
+
+<span class="n">Examples</span><span class="p">:</span>
+<span class="o">-</span> <span class="s2">&quot;feat: add spiral navigation mission&quot;</span>
+<span class="o">-</span> <span class="s2">&quot;fix: correct thruster calibration formula&quot;</span>
+<span class="o">-</span> <span class="s2">&quot;refactor: simplify MPC solver interface&quot;</span>
+<span class="o">-</span> <span class="s2">&quot;test: add unit tests for physics model&quot;</span>
+<span class="o">-</span> <span class="s2">&quot;docs: update hardware setup guide&quot;</span>
+</pre></div>
+</div>
+</section>
+<section id="before-committing">
+<h3>Before Committing<a class="headerlink" href="#before-committing" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Format code</span>
+black<span class="w"> </span>.
+isort<span class="w"> </span>.
+
+<span class="c1"># Run tests</span>
+pytest
+
+<span class="c1"># Check style</span>
+flake8<span class="w"> </span>.
+mypy<span class="w"> </span>.
+
+<span class="c1"># Then commit</span>
+git<span class="w"> </span>add<span class="w"> </span>.
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;Your message&quot;</span>
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="contributing">
+<h2>Contributing<a class="headerlink" href="#contributing" title="Link to this heading"></a></h2>
+<section id="for-your-own-fork">
+<h3>For Your Own Fork<a class="headerlink" href="#for-your-own-fork" title="Link to this heading"></a></h3>
+<p>When working on your own fork of this project, follow these best practices:</p>
+</section>
+<section id="code-quality-checklist">
+<h3>Code Quality Checklist<a class="headerlink" href="#code-quality-checklist" title="Link to this heading"></a></h3>
+<p>Maintain code quality by ensuring:</p>
+<ul class="simple">
+<li><p>[ ] Code follows PEP 8 style guidelines</p></li>
+<li><p>[ ] All functions have docstrings (Google style)</p></li>
+<li><p>[ ] Type hints on all functions</p></li>
+<li><p>[ ] Tests written for new code</p></li>
+<li><p>[ ] All tests pass (<code class="docutils literal notranslate"><span class="pre">pytest</span></code>)</p></li>
+<li><p>[ ] No new warnings from <code class="docutils literal notranslate"><span class="pre">flake8</span></code> or <code class="docutils literal notranslate"><span class="pre">mypy</span></code></p></li>
+<li><p>[ ] Documentation updated if needed</p></li>
+<li><p>[ ] Commit messages follow guidelines</p></li>
+</ul>
+</section>
+<section id="adding-tests">
+<h3>Adding Tests<a class="headerlink" href="#adding-tests" title="Link to this heading"></a></h3>
+<p>For every new feature or bug fix:</p>
+<ol class="arabic simple">
+<li><p>Write test that fails (TDD approach)</p></li>
+<li><p>Implement feature/fix</p></li>
+<li><p>Verify test passes</p></li>
+<li><p>Add edge case tests</p></li>
+</ol>
+</section>
+<section id="documentation">
+<h3>Documentation<a class="headerlink" href="#documentation" title="Link to this heading"></a></h3>
+<p>When modifying your fork:</p>
+<ul class="simple">
+<li><p>Update <a class="reference internal" href="#README.md"><span class="xref myst">README.md</span></a> for user-facing changes</p></li>
+<li><p>Update <a class="reference internal" href="ARCHITECTURE.html"><span class="std std-doc">ARCHITECTURE.md</span></a> for design changes</p></li>
+<li><p>Update docstrings for code changes</p></li>
+<li><p>Update this guide for development process changes</p></li>
+</ul>
+</section>
+<section id="reporting-bugs-back">
+<h3>Reporting Bugs Back<a class="headerlink" href="#reporting-bugs-back" title="Link to this heading"></a></h3>
+<p>If you discover bugs in the original project:</p>
+<ol class="arabic simple">
+<li><p>Create an issue on GitHub with:</p>
+<ul class="simple">
+<li><p>Clear description of the problem</p></li>
+<li><p>Exact steps to reproduce</p></li>
+<li><p>Your environment (OS, Python version, etc.)</p></li>
+<li><p>Error messages or logs if applicable</p></li>
+</ul>
+</li>
+<li><p>The project maintainer will evaluate and fix verified bugs when available</p></li>
+<li><p>You’ll be credited in the issue discussion and commit messages</p></li>
+</ol>
+</section>
+</section>
+<hr class="docutils" />
+<section id="common-development-tasks">
+<h2>Common Development Tasks<a class="headerlink" href="#common-development-tasks" title="Link to this heading"></a></h2>
+<section id="running-simulation-with-debug-output">
+<h3>Running Simulation with Debug Output<a class="headerlink" href="#running-simulation-with-debug-output" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># In simulation.py, add:</span>
+logging.basicConfig<span class="o">(</span><span class="nv">level</span><span class="o">=</span>logging.DEBUG<span class="o">)</span>
+
+<span class="c1"># Then run</span>
+python3<span class="w"> </span>simulation.py
+</pre></div>
+</div>
+</section>
+<section id="testing-new-physics-parameters">
+<h3>Testing New Physics Parameters<a class="headerlink" href="#testing-new-physics-parameters" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># In tests/test_model.py</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_new_mass</span><span class="p">():</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">config.physics</span><span class="w"> </span><span class="kn">import</span> <span class="n">MASS</span>
+    <span class="c1"># Temporarily override for testing</span>
+    <span class="n">original_mass</span> <span class="o">=</span> <span class="n">MASS</span>
+
+    <span class="c1"># ... test with new value ...</span>
+
+    <span class="c1"># Restore</span>
+    <span class="c1"># (Better: use fixtures)</span>
+</pre></div>
+</div>
+</section>
+<section id="comparing-changes">
+<h3>Comparing Changes<a class="headerlink" href="#comparing-changes" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># See what changed</span>
+git<span class="w"> </span>diff
+
+<span class="c1"># See staged changes</span>
+git<span class="w"> </span>diff<span class="w"> </span>--staged
+
+<span class="c1"># Compare branches</span>
+git<span class="w"> </span>diff<span class="w"> </span>main..feature/my-feature
+</pre></div>
+</div>
+</section>
+<section id="reverting-changes">
+<h3>Reverting Changes<a class="headerlink" href="#reverting-changes" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Undo last commit (keep changes)</span>
+git<span class="w"> </span>reset<span class="w"> </span>--soft<span class="w"> </span>HEAD~1
+
+<span class="c1"># Undo last commit (discard changes)</span>
+git<span class="w"> </span>reset<span class="w"> </span>--hard<span class="w"> </span>HEAD~1
+
+<span class="c1"># Undo specific file</span>
+git<span class="w"> </span>checkout<span class="w"> </span>HEAD<span class="w"> </span>--<span class="w"> </span>filename.py
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="troubleshooting-development">
+<h2>Troubleshooting Development<a class="headerlink" href="#troubleshooting-development" title="Link to this heading"></a></h2>
+<section id="import-errors">
+<h3>Import Errors<a class="headerlink" href="#import-errors" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Problem: &quot;ModuleNotFoundError: No module named &#39;config&#39;&quot;</span>
+<span class="c1"># Solution 1: Run from project root</span>
+<span class="n">cd</span> <span class="o">/</span><span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">mpc</span><span class="o">-</span><span class="n">air</span><span class="o">-</span><span class="n">bearing</span><span class="o">-</span><span class="n">satellite</span>
+<span class="n">python3</span> <span class="n">script</span><span class="o">.</span><span class="n">py</span>
+
+<span class="c1"># Solution 2: Add to path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;/path/to/mpc-air-bearing-satellite&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="test-discovery-issues">
+<h3>Test Discovery Issues<a class="headerlink" href="#test-discovery-issues" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Ensure tests/ has __init__.py</span>
+touch<span class="w"> </span>tests/__init__.py
+
+<span class="c1"># Run with explicit path</span>
+pytest<span class="w"> </span>tests/
+
+<span class="c1"># Run with verbose discovery</span>
+pytest<span class="w"> </span>--collect-only
+</pre></div>
+</div>
+</section>
+<section id="type-checking-issues">
+<h3>Type Checking Issues<a class="headerlink" href="#type-checking-issues" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Install type stubs if needed</span>
+pip<span class="w"> </span>install<span class="w"> </span>types-numpy<span class="w"> </span>types-PyYAML
+
+<span class="c1"># Check specific file</span>
+mypy<span class="w"> </span>mpc.py
+
+<span class="c1"># Ignore specific line</span>
+<span class="nv">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>func<span class="o">()</span><span class="w">  </span><span class="c1"># type: ignore</span>
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="resources">
+<h2>Resources<a class="headerlink" href="#resources" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>PEP 8</strong>: https://www.python.org/dev/peps/pep-0008/</p></li>
+<li><p><strong>Google Python Style Guide</strong>: https://google.github.io/styleguide/pyguide.html</p></li>
+<li><p><strong>Pytest Documentation</strong>: https://docs.pytest.org/</p></li>
+<li><p><strong>Type Hints</strong>: https://docs.python.org/3/library/typing.html</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="related-documentation">
+<h2>Related Documentation<a class="headerlink" href="#related-documentation" title="Link to this heading"></a></h2>
+<p>This guide complements several other important documents:</p>
+<ul class="simple">
+<li><p><strong><a class="reference internal" href="#README.md"><span class="xref myst">README.md</span></a></strong> - Project overview and quick start</p></li>
+<li><p><strong><a class="reference internal" href="ARCHITECTURE.html"><span class="std std-doc">ARCHITECTURE.md</span></a></strong> - System design and component relationships</p></li>
+<li><p><strong><a class="reference internal" href="CSV_FORMAT.html"><span class="std std-doc">CSV_FORMAT.md</span></a></strong> - Complete specification of data logging format (45 columns)</p></li>
+<li><p><strong><a class="reference internal" href="SIMULATION_TESTING_GUIDE.html"><span class="std std-doc">SIMULATION_TESTING_GUIDE.md</span></a></strong> - Detailed simulation testing procedures</p></li>
+<li><p><strong><a class="reference internal" href="#HARDWARE_TEST_PROCEDURE.md"><span class="xref myst">HARDWARE_TEST_PROCEDURE.md</span></a></strong> - Hardware setup and testing procedures</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ARCHITECTURE.html" class="btn btn-neutral float-left" title="Satellite Thruster Control System - Architecture Documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="TESTING_GUIDE.html" class="btn btn-neutral float-right" title="Testing Guide" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Aevar Oefjoerd.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

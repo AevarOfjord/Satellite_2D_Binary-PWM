@@ -1,0 +1,452 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MuJoCo Physics Architecture &mdash; Satellite Thruster Control System</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Satellite Thruster Control
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="ARCHITECTURE.html">Satellite Thruster Control System - Architecture Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="DEVELOPMENT_GUIDE.html">Development Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TESTING_GUIDE.html">Testing Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TROUBLESHOOTING.html">Troubleshooting Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/modules.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="SIMULATION_LOOP.html">Simulation Loop Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html">CSV Data Format Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html#detailed-data-log">Detailed Data Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html#terminal-log">Terminal Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="PHYSICS_COMPARISON.html">Physics Engine Comparison: Custom vs MuJoCo</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Satellite Thruster Control</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">MuJoCo Physics Architecture</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/MUJOCO_ARCHITECTURE.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="mujoco-physics-architecture">
+<h1>MuJoCo Physics Architecture<a class="headerlink" href="#mujoco-physics-architecture" title="Link to this heading"></a></h1>
+<section id="you-re-already-fully-using-mujoco">
+<h2>You’re Already Fully Using MuJoCo!<a class="headerlink" href="#you-re-already-fully-using-mujoco" title="Link to this heading"></a></h2>
+<p>The current implementation is <strong>100% MuJoCo physics</strong> - the wrapper is just a thin translation layer.</p>
+</section>
+<section id="clean-architecture-flow">
+<h2>Clean Architecture Flow<a class="headerlink" href="#clean-architecture-flow" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>┌─────────────────────────────────────────────────────────────┐
+│                         MPC Controller                       │
+│  Solves optimization → outputs thruster commands [0,0,1,1,0,1,0,1] │
+└─────────────────────┬───────────────────────────────────────┘
+                      │ Binary thruster on/off commands
+                      ↓
+┌─────────────────────────────────────────────────────────────┐
+│              MuJoCo Wrapper (mujoco_satellite.py)           │
+│                                                              │
+│  Job: Transform MPC commands → Force vectors                │
+│  ────────────────────────────────────────────────────────   │
+│  1. Get thruster config from config/physics.py              │
+│     • Thruster 1: pos=(0.145, 0.06), dir=(-1,0), F=0.44N   │
+│     • Thruster 3: pos=(0.06, -0.145), dir=(0,1), F=0.43N   │
+│                                                              │
+│  2. Apply valve delays &amp; ramp-up (realistic dynamics)       │
+│     • 40ms valve delay, 10ms ramp-up                        │
+│                                                              │
+│  3. Transform body frame → world frame                      │
+│     • Rotate force vectors by satellite angle               │
+│                                                              │
+│  4. Calculate torques about COM                             │
+│     • τ = r × F (cross product in 2D)                       │
+│                                                              │
+│  5. Pass to MuJoCo via xfrc_applied:                        │
+│     data.xfrc_applied[body, :] = [Fx, Fy, 0, 0, 0, τz]     │
+│                                                              │
+│  ⚠️  NO PHYSICS CALCULATIONS HERE!                          │
+│     Just data transformation: commands → forces             │
+└─────────────────────┬───────────────────────────────────────┘
+                      │ Force vectors [Fx, Fy, τz]
+                      ↓
+┌─────────────────────────────────────────────────────────────┐
+│                    MuJoCo Physics Engine                     │
+│                                                              │
+│  DOES ALL THE PHYSICS:                                       │
+│  ─────────────────────                                      │
+│  1. Integrate forces → accelerations                         │
+│     a = F/m (linear), α = τ/I (angular)                     │
+│                                                              │
+│  2. Integrate accelerations → velocities                     │
+│     v(t+dt) = v(t) + a·dt (Euler or RK4)                    │
+│                                                              │
+│  3. Integrate velocities → positions                         │
+│     x(t+dt) = x(t) + v·dt                                   │
+│                                                              │
+│  4. Enforce constraints                                      │
+│     • Keep satellite on 2D plane (z=0.145m)                 │
+│     • Prevent penetration through floor                     │
+│                                                              │
+│  5. Add damping (from XML joint damping)                    │
+│     • Linear: F_drag = -b·v                                 │
+│     • Angular: τ_drag = -c·ω                                │
+│                                                              │
+│  6. Handle collisions (if any)                              │
+│     • Contact detection                                     │
+│     • Contact forces                                        │
+│                                                              │
+│  7. Update internal state                                   │
+│     • qpos = [x, y, θ]                                      │
+│     • qvel = [vx, vy, ω]                                    │
+│     • qacc = [ax, ay, α]                                    │
+└─────────────────────┬───────────────────────────────────────┘
+                      │ New state
+                      ↓
+┌─────────────────────────────────────────────────────────────┐
+│              MuJoCo Wrapper (mujoco_satellite.py)           │
+│                                                              │
+│  Job: Read state from MuJoCo                                │
+│  ───────────────────────────                                │
+│  @property                                                   │
+│  def position(self):                                         │
+│      return self.data.qpos[0:2]  # Just reads from MuJoCo   │
+│                                                              │
+│  @property                                                   │
+│  def velocity(self):                                         │
+│      return self.data.qvel[0:2]  # Just reads from MuJoCo   │
+└─────────────────────┬───────────────────────────────────────┘
+                      │ State: [x, y, θ, vx, vy, ω]
+                      ↓
+┌─────────────────────────────────────────────────────────────┐
+│                         MPC Controller                       │
+│  Uses new state to solve next optimization                  │
+└─────────────────────────────────────────────────────────────┘
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="what-the-wrapper-does-not-physics">
+<h2>What the Wrapper Does (NOT Physics!)<a class="headerlink" href="#what-the-wrapper-does-not-physics" title="Link to this heading"></a></h2>
+<p>The wrapper (<code class="docutils literal notranslate"><span class="pre">mujoco_satellite.py</span></code>) is <strong>purely data transformation</strong>:</p>
+<section id="input-mpc-commands">
+<h3>Input: MPC Commands<a class="headerlink" href="#input-mpc-commands" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">thruster_commands</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>  <span class="c1"># Binary on/off</span>
+</pre></div>
+</div>
+</section>
+<section id="transformation-steps">
+<h3>Transformation Steps<a class="headerlink" href="#transformation-steps" title="Link to this heading"></a></h3>
+<p><strong>Step 1: Get force magnitudes</strong> (from config)</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">forces</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="mi">1</span><span class="p">:</span> <span class="mf">0.441</span> <span class="n">N</span><span class="p">,</span>  <span class="c1"># From calibration</span>
+    <span class="mi">2</span><span class="p">:</span> <span class="mf">0.431</span> <span class="n">N</span><span class="p">,</span>
+    <span class="c1"># ... etc</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><strong>Step 2: Apply valve dynamics</strong> (realistic behavior)</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># If thruster just turned on:</span>
+<span class="k">if</span> <span class="n">time_since_activation</span> <span class="o">&lt;</span> <span class="mi">40</span><span class="n">ms</span><span class="p">:</span>
+    <span class="n">actual_force</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># Valve delay</span>
+<span class="k">elif</span> <span class="n">time_since_activation</span> <span class="o">&lt;</span> <span class="mi">50</span><span class="n">ms</span><span class="p">:</span>
+    <span class="n">actual_force</span> <span class="o">=</span> <span class="n">nominal</span> <span class="o">*</span> <span class="n">ramp_factor</span>  <span class="c1"># Ramp-up</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">actual_force</span> <span class="o">=</span> <span class="n">nominal</span>  <span class="c1"># Full force</span>
+</pre></div>
+</div>
+<p><strong>Step 3: Transform to force vectors</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Body frame → World frame</span>
+<span class="n">F_world</span> <span class="o">=</span> <span class="n">rotation_matrix</span> <span class="o">@</span> <span class="p">[</span><span class="n">F_body_x</span><span class="p">,</span> <span class="n">F_body_y</span><span class="p">]</span>
+<span class="n">τ_world</span> <span class="o">=</span> <span class="n">r_COM</span> <span class="err">×</span> <span class="n">F_world</span>
+</pre></div>
+</div>
+<p><strong>Step 4: Hand to MuJoCo</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">xfrc_applied</span><span class="p">[</span><span class="n">body_id</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="p">[</span><span class="n">Fx</span><span class="p">,</span> <span class="n">Fy</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">τz</span><span class="p">]</span>
+</pre></div>
+</div>
+</section>
+<section id="output-force-vectors">
+<h3>Output: Force Vectors<a class="headerlink" href="#output-force-vectors" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">xfrc_applied</span> <span class="o">=</span> <span class="p">[</span><span class="n">Fx</span><span class="p">,</span> <span class="n">Fy</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">τz</span><span class="p">]</span>  <span class="c1"># Ready for MuJoCo</span>
+</pre></div>
+</div>
+<p><strong>That’s it!</strong> No integration, no dynamics, no physics.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="what-mujoco-does-all-the-physics">
+<h2>What MuJoCo Does (ALL the Physics!)<a class="headerlink" href="#what-mujoco-does-all-the-physics" title="Link to this heading"></a></h2>
+<section id="input-force-vectors">
+<h3>Input: Force Vectors<a class="headerlink" href="#input-force-vectors" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">xfrc_applied</span> <span class="o">=</span> <span class="p">[</span><span class="n">Fx</span><span class="p">,</span> <span class="n">Fy</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">τz</span><span class="p">]</span>
+</pre></div>
+</div>
+</section>
+<section id="physics-calculations-inside-mujoco">
+<h3>Physics Calculations (Inside MuJoCo)<a class="headerlink" href="#physics-calculations-inside-mujoco" title="Link to this heading"></a></h3>
+<p><strong>1. Compute accelerations</strong></p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="c1">// Inside mujoco.mj_step()</span>
+<span class="n">a_x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">F_x</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">mass</span>
+<span class="n">a_y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">F_y</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">mass</span>
+<span class="n">α</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">τ</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">inertia</span>
+</pre></div>
+</div>
+<p><strong>2. Integrate to velocities</strong></p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="c1">// RK4, Euler, or semi-implicit</span>
+<span class="n">v_x</span><span class="p">(</span><span class="n">t</span><span class="o">+</span><span class="n">dt</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v_x</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">a_x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span>
+<span class="n">v_y</span><span class="p">(</span><span class="n">t</span><span class="o">+</span><span class="n">dt</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v_y</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">a_y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span>
+<span class="n">ω</span><span class="p">(</span><span class="n">t</span><span class="o">+</span><span class="n">dt</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ω</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">α</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span>
+</pre></div>
+</div>
+<p><strong>3. Integrate to positions</strong></p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">x</span><span class="p">(</span><span class="n">t</span><span class="o">+</span><span class="n">dt</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">v_x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span>
+<span class="n">y</span><span class="p">(</span><span class="n">t</span><span class="o">+</span><span class="n">dt</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">y</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">v_y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span>
+<span class="n">θ</span><span class="p">(</span><span class="n">t</span><span class="o">+</span><span class="n">dt</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">θ</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ω</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span>
+</pre></div>
+</div>
+<p><strong>4. Enforce constraints</strong></p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="c1">// Planar constraint: z = 0.145m</span>
+<span class="c1">// If satellite drifts: apply constraint forces</span>
+<span class="n">z_position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.145</span><span class="w">  </span><span class="c1">// Fixed</span>
+<span class="n">z_velocity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="w">    </span><span class="c1">// Fixed</span>
+</pre></div>
+</div>
+<p><strong>5. Update state</strong></p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">qpos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">θ</span><span class="p">]</span>
+<span class="n">qvel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">vx</span><span class="p">,</span><span class="w"> </span><span class="n">vy</span><span class="p">,</span><span class="w"> </span><span class="n">ω</span><span class="p">]</span>
+</pre></div>
+</div>
+</section>
+<section id="output-new-state">
+<h3>Output: New State<a class="headerlink" href="#output-new-state" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">new_state</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">θ</span><span class="p">,</span> <span class="n">vx</span><span class="p">,</span> <span class="n">vy</span><span class="p">,</span> <span class="n">ω</span><span class="p">]</span>
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="comparison-what-does-physics">
+<h2>Comparison: What Does Physics?<a class="headerlink" href="#comparison-what-does-physics" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Physics Task</p></th>
+<th class="head"><p>Custom Engine</p></th>
+<th class="head"><p>MuJoCo Wrapper</p></th>
+<th class="head"><p>MuJoCo Engine</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Force → Acceleration</p></td>
+<td><p>✅ Python</p></td>
+<td><p>❌</p></td>
+<td><p>✅ C</p></td>
+</tr>
+<tr class="row-odd"><td><p>Acceleration → Velocity</p></td>
+<td><p>✅ Python</p></td>
+<td><p>❌</p></td>
+<td><p>✅ C</p></td>
+</tr>
+<tr class="row-even"><td><p>Velocity → Position</p></td>
+<td><p>✅ Python</p></td>
+<td><p>❌</p></td>
+<td><p>✅ C</p></td>
+</tr>
+<tr class="row-odd"><td><p>Constraint enforcement</p></td>
+<td><p>✅ Python</p></td>
+<td><p>❌</p></td>
+<td><p>✅ C</p></td>
+</tr>
+<tr class="row-even"><td><p>Collision detection</p></td>
+<td><p>✅ Python</p></td>
+<td><p>❌</p></td>
+<td><p>✅ C</p></td>
+</tr>
+<tr class="row-odd"><td><p>Damping</p></td>
+<td><p>✅ Python</p></td>
+<td><p>❌</p></td>
+<td><p>✅ C</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>MuJoCo Wrapper does</strong>: Thruster ID → Force vector (data transformation)</p>
+<p><strong>MuJoCo Engine does</strong>: Force vector → New state (physics!)</p>
+</section>
+<hr class="docutils" />
+<section id="the-only-physics-in-wrapper-valve-delays">
+<h2>The Only “Physics” in Wrapper: Valve Delays<a class="headerlink" href="#the-only-physics-in-wrapper-valve-delays" title="Link to this heading"></a></h2>
+<p>The wrapper does include valve delay modeling:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">get_thrust_force</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">thruster_id</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get thrust with realistic valve delays.&quot;&quot;&quot;</span>
+
+    <span class="n">nominal</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">thruster_forces</span><span class="p">[</span><span class="n">thruster_id</span><span class="p">]</span>
+
+    <span class="c1"># Valve delay: 40ms before thrust starts</span>
+    <span class="k">if</span> <span class="n">time_since_activation</span> <span class="o">&lt;</span> <span class="mf">0.04</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+
+    <span class="c1"># Ramp-up: 10ms to full force</span>
+    <span class="k">elif</span> <span class="n">time_since_activation</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">:</span>
+        <span class="n">progress</span> <span class="o">=</span> <span class="p">(</span><span class="n">time_since_activation</span> <span class="o">-</span> <span class="mf">0.04</span><span class="p">)</span> <span class="o">/</span> <span class="mf">0.01</span>
+        <span class="k">return</span> <span class="n">nominal</span> <span class="o">*</span> <span class="n">progress</span>
+
+    <span class="c1"># Full thrust</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">nominal</span>
+</pre></div>
+</div>
+<p><strong>But this isn’t physics</strong> - it’s just a time-based lookup:</p>
+<ul class="simple">
+<li><p>Input: time since thruster activated</p></li>
+<li><p>Output: force magnitude (scalar)</p></li>
+</ul>
+<p>The actual force → acceleration → velocity → position is <strong>all MuJoCo</strong>.</p>
+</section>
+<hr class="docutils" />
+<section id="why-this-architecture">
+<h2>Why This Architecture?<a class="headerlink" href="#why-this-architecture" title="Link to this heading"></a></h2>
+<section id="clean-separation-of-concerns">
+<h3>Clean Separation of Concerns<a class="headerlink" href="#clean-separation-of-concerns" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>Config Layer:      What thrusters exist, where they are, how strong
+  ↓
+Command Layer:     Which thrusters to fire (from MPC)
+  ↓
+Transformation:    Commands → Force vectors (wrapper)
+  ↓
+Physics Engine:    Forces → Motion (MuJoCo)
+  ↓
+State Output:      New position, velocity, angle
+</pre></div>
+</div>
+</section>
+<section id="benefits">
+<h3>Benefits<a class="headerlink" href="#benefits" title="Link to this heading"></a></h3>
+<ol class="arabic simple">
+<li><p><strong>MuJoCo does what it’s best at</strong>: Accurate physics integration</p></li>
+<li><p><strong>Wrapper does data transform</strong>: Your specific thruster config</p></li>
+<li><p><strong>Easy to modify</strong>: Change thrusters without touching physics</p></li>
+<li><p><strong>Validated</strong>: MuJoCo’s physics is industry-standard</p></li>
+</ol>
+</section>
+</section>
+<hr class="docutils" />
+<section id="verification-is-mujoco-really-doing-physics">
+<h2>Verification: Is MuJoCo Really Doing Physics?<a class="headerlink" href="#verification-is-mujoco-really-doing-physics" title="Link to this heading"></a></h2>
+<p>Let’s prove it:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Set forces manually</span>
+<span class="n">sim</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">xfrc_applied</span><span class="p">[</span><span class="n">body_id</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 1N in +x</span>
+
+<span class="c1"># Step MuJoCo</span>
+<span class="n">mujoco</span><span class="o">.</span><span class="n">mj_step</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">sim</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+
+<span class="c1"># Check state - MuJoCo computed this!</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">qpos</span><span class="p">)</span>  <span class="c1"># [x, y, θ] - updated by MuJoCo</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">qvel</span><span class="p">)</span>  <span class="c1"># [vx, vy, ω] - updated by MuJoCo</span>
+</pre></div>
+</div>
+<p>The wrapper <strong>never modifies</strong> <code class="docutils literal notranslate"><span class="pre">qpos</span></code>, <code class="docutils literal notranslate"><span class="pre">qvel</span></code>, or <code class="docutils literal notranslate"><span class="pre">qacc</span></code>. Only MuJoCo does!</p>
+</section>
+<hr class="docutils" />
+<section id="summary">
+<h2>Summary<a class="headerlink" href="#summary" title="Link to this heading"></a></h2>
+<p><strong>You’re already fully on MuJoCo physics!</strong></p>
+<ul class="simple">
+<li><p>✅ MuJoCo integrates all equations of motion</p></li>
+<li><p>✅ MuJoCo enforces constraints</p></li>
+<li><p>✅ MuJoCo handles collisions</p></li>
+<li><p>✅ MuJoCo updates state</p></li>
+</ul>
+<p><strong>The wrapper is minimal:</strong></p>
+<ul class="simple">
+<li><p>Translates thruster IDs → force vectors</p></li>
+<li><p>Applies realistic valve delays</p></li>
+<li><p>Reads state from MuJoCo</p></li>
+</ul>
+<p><strong>Zero duplication of physics</strong> - everything is handled by MuJoCo once the forces are set.</p>
+<p>This is the <strong>correct and standard way</strong> to use MuJoCo for externally-actuated systems!</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Aevar Oefjoerd.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

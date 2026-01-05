@@ -1,0 +1,353 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Satellite Thruster Control System - Architecture Documentation &mdash; Satellite Thruster Control System</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Development Guide" href="DEVELOPMENT_GUIDE.html" />
+    <link rel="prev" title="Satellite Thruster Control System" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Satellite Thruster Control
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Satellite Thruster Control System - Architecture Documentation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#directory-structure">Directory Structure</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#key-architectural-improvements">Key Architectural Improvements</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#component-descriptions">Component Descriptions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#core-src-satellite-control-core">Core (<code class="docutils literal notranslate"><span class="pre">src/satellite_control/core</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#control-src-satellite-control-control">Control (<code class="docutils literal notranslate"><span class="pre">src/satellite_control/control</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mission-src-satellite-control-mission">Mission (<code class="docutils literal notranslate"><span class="pre">src/satellite_control/mission</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#visualization-src-satellite-control-visualization">Visualization (<code class="docutils literal notranslate"><span class="pre">src/satellite_control/visualization</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#configuration-src-satellite-control-config">Configuration (<code class="docutils literal notranslate"><span class="pre">src/satellite_control/config</span></code>)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#data-flow-architecture">Data Flow Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#key-workflows">Key Workflows</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#running-a-simulation">Running a Simulation</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="DEVELOPMENT_GUIDE.html">Development Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TESTING_GUIDE.html">Testing Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TROUBLESHOOTING.html">Troubleshooting Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/modules.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="SIMULATION_LOOP.html">Simulation Loop Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html">CSV Data Format Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html#detailed-data-log">Detailed Data Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html#terminal-log">Terminal Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="PHYSICS_COMPARISON.html">Physics Engine Comparison: Custom vs MuJoCo</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Satellite Thruster Control</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Satellite Thruster Control System - Architecture Documentation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/ARCHITECTURE.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="satellite-thruster-control-system-architecture-documentation">
+<h1>Satellite Thruster Control System - Architecture Documentation<a class="headerlink" href="#satellite-thruster-control-system-architecture-documentation" title="Link to this heading"></a></h1>
+<p>This document provides a complete file listing and description of the system architecture. For project overview and features, see <span class="xref myst">README</span>.</p>
+<blockquote>
+<div><p><strong>Simulation-only build:</strong> Hardware control and telemetry paths have been removed in this version. The architecture below references the original components for context, but only the simulation pipeline (MuJoCo) is active.</p>
+</div></blockquote>
+<hr class="docutils" />
+<section id="directory-structure">
+<h2>Directory Structure<a class="headerlink" href="#directory-structure" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>mpc-air-bearing-satellite/
+│
+├── run_simulation.py                 # Main Entry Point
+│
+├── src/
+│   └── satellite_control/            # Main Package
+│       │
+│       ├── core/                     # Core Simulation &amp; Physics
+│       │   ├── simulation.py         # Simulation Engine
+│       │   ├── mujoco_satellite.py   # Physics Wrapper
+│       │   ├── model.py              # Satellite Physics Model
+│       │   ├── simulation_test_modes.py # Interactive Menu
+│       │   └── exceptions.py         # Custom Exceptions
+│       │
+│       ├── control/                  # Control Algorithms
+│       │   ├── mpc.py                # MPC Optimizer (Gurobi)
+│       │   └── path_planning_manager.py # Obstacle Avoidance
+│       │
+│       ├── mission/                  # Mission Logic
+│       │   ├── mission.py            # Mission Definition
+│       │   ├── mission_state_manager.py # State Machine
+│       │   └── mission_report_generator.py # Reporting
+│       │
+│       ├── visualization/            # Output &amp; Rendering
+│       │   ├── visualize.py          # Post-process Rendering
+│       │   ├── simulation_visualization.py # Live View Logic
+│       │   └── visualization_manager.py # Visualization Orchestrator
+│       │
+│       ├── utils/                    # Utilities
+│       │   ├── data_logger.py        # Buffered CSV Logger
+│       │   ├── logging_config.py     # Logging Setup
+│       │   ├── navigation_utils.py   # Geometric Helpers
+│       │   ├── mode_setup_manager.py # Setup Helpers
+│       │   └── simulation_state_validator.py # Validation
+│       │
+│       └── config/                   # Configuration
+│           ├── satellite_config.py   # Main Config Interface
+│           ├── mpc_params.py         # Control Parameters
+│           ├── physics.py            # Physical Constants
+│           ├── timing.py             # Timing Parameters
+│           ├── mission_state.py      # Runtime State
+│           └── ... (other config modules)
+│
+├── docs/                             # Documentation
+│   ├── ARCHITECTURE.md               # This file
+│   └── ...
+│
+├── Data/                             # Output Directory
+│   └── Simulation/                   # Logs, Videos, Reports
+│
+└── tests/                            # Test Suite
+</pre></div>
+</div>
+<section id="key-architectural-improvements">
+<h3>Key Architectural Improvements<a class="headerlink" href="#key-architectural-improvements" title="Link to this heading"></a></h3>
+<ol class="arabic simple">
+<li><p><strong>Modular Package Structure</strong>: All source code is encapsulated within <code class="docutils literal notranslate"><span class="pre">src/satellite_control</span></code>, separated into semantic subpackages (<code class="docutils literal notranslate"><span class="pre">core</span></code>, <code class="docutils literal notranslate"><span class="pre">control</span></code>, <code class="docutils literal notranslate"><span class="pre">mission</span></code>, <code class="docutils literal notranslate"><span class="pre">visualization</span></code>, <code class="docutils literal notranslate"><span class="pre">utils</span></code>).</p></li>
+<li><p><strong>Performance Optimized MPC</strong>: The MPC controller (<code class="docutils literal notranslate"><span class="pre">mpc.py</span></code>) now uses a <strong>Rebuild-Every-Step</strong> strategy with a <strong>persistent Gurobi Environment</strong>, reducing solve times to ~10ms.</p></li>
+<li><p><strong>Memory Efficient Logging</strong>: <code class="docutils literal notranslate"><span class="pre">data_logger.py</span></code> uses buffered writing to disk, preventing RAM exhaustion during long simulations.</p></li>
+<li><p><strong>Decoupled Visualization</strong>: Visualization is strictly post-process (reading from disk) or loose-coupled (live view), ensuring the physics loop is never blocked by rendering overhead.</p></li>
+</ol>
+</section>
+</section>
+<hr class="docutils" />
+<section id="component-descriptions">
+<h2>Component Descriptions<a class="headerlink" href="#component-descriptions" title="Link to this heading"></a></h2>
+<section id="core-src-satellite-control-core">
+<h3>Core (<code class="docutils literal notranslate"><span class="pre">src/satellite_control/core</span></code>)<a class="headerlink" href="#core-src-satellite-control-core" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">simulation.py</span></code></p></td>
+<td><p>The heartbeat of the system. Manages the physics loop, calls the controller, updates the visualizer, and coordinates logging.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mujoco_satellite.py</span></code></p></td>
+<td><p>Wrapper around the MuJoCo physics engine. Handles low-level force application and state retrieval.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">model.py</span></code></p></td>
+<td><p>Defines the satellite’s physical properties (mass, inertia, thruster geometry) for use by the controller and simulator.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="control-src-satellite-control-control">
+<h3>Control (<code class="docutils literal notranslate"><span class="pre">src/satellite_control/control</span></code>)<a class="headerlink" href="#control-src-satellite-control-control" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mpc.py</span></code></p></td>
+<td><p><strong>The Brain.</strong> Implements a Linearized Model Predictive Controller using Gurobi. Solves a QP/MIQP at every timestep to compute optimal thruster firings.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">path_planning_manager.py</span></code></p></td>
+<td><p>Generates safe waypoints to navigate around known obstacles.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="mission-src-satellite-control-mission">
+<h3>Mission (<code class="docutils literal notranslate"><span class="pre">src/satellite_control/mission</span></code>)<a class="headerlink" href="#mission-src-satellite-control-mission" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mission.py</span></code></p></td>
+<td><p>Defines high-level mission profiles (Waypoint Navigation, Shape Following).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mission_state_manager.py</span></code></p></td>
+<td><p>Tracks progress through the mission (e.g., “Have we reached Waypoint A?”).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mission_report_generator.py</span></code></p></td>
+<td><p>Analyzes mission performance (accuracy, stability) and generates summary reports.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="visualization-src-satellite-control-visualization">
+<h3>Visualization (<code class="docutils literal notranslate"><span class="pre">src/satellite_control/visualization</span></code>)<a class="headerlink" href="#visualization-src-satellite-control-visualization" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">visualize.py</span></code></p></td>
+<td><p>Generates high-quality MP4 animations and Matplotlib plots from CSV data <em>after</em> the simulation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">simulation_visualization.py</span></code></p></td>
+<td><p>Handles the immediate, lightweight visual feedback during the simulation run.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="configuration-src-satellite-control-config">
+<h3>Configuration (<code class="docutils literal notranslate"><span class="pre">src/satellite_control/config</span></code>)<a class="headerlink" href="#configuration-src-satellite-control-config" title="Link to this heading"></a></h3>
+<p>Centralized configuration using dataclasses. <code class="docutils literal notranslate"><span class="pre">satellite_config.py</span></code> acts as the main entry point to access settings for physics, MPC, timing, and mission parameters.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="data-flow-architecture">
+<h2>Data Flow Architecture<a class="headerlink" href="#data-flow-architecture" title="Link to this heading"></a></h2>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>graph TD
+    User[User Input] --&gt;|Configures| Mission[Mission Manager]
+    Mission --&gt;|Sets Targets| Sim[Simulation Loop]
+    
+    subgraph &quot;Core Simulation Loop (50Hz+)&quot;
+        Sim --&gt;|Get State| Physics[MuJoCo Physics]
+        Physics --&gt;|State (x, v)| MPC[MPC Controller]
+        MPC --&gt;|Solve Optimization| MPC
+        MPC --&gt;|Thruster Commands| Physics
+        Physics --&gt;|Apply Forces| Physics
+    end
+    
+    Physics --&gt;|Log State| Logger[Buffered Data Logger]
+    Logger --&gt;|Write Buffer| Disk[(CSV on Disk)]
+    
+    subgraph &quot;Post-Process&quot;
+        Disk --&gt;|Read Data| Vis[Visualization Engine]
+        Vis --&gt;|Render| Video[MP4 Animation]
+        Vis --&gt;|Plot| Plots[Performance Plots]
+        Vis --&gt;|Analyze| Report[Mission Summary]
+    end
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="key-workflows">
+<h2>Key Workflows<a class="headerlink" href="#key-workflows" title="Link to this heading"></a></h2>
+<section id="running-a-simulation">
+<h3>Running a Simulation<a class="headerlink" href="#running-a-simulation" title="Link to this heading"></a></h3>
+<ol class="arabic simple">
+<li><p><strong>Launch</strong>: User runs <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">run_simulation.py</span></code>.</p></li>
+<li><p><strong>Setup</strong>: <code class="docutils literal notranslate"><span class="pre">Simulation</span></code> initializes. <code class="docutils literal notranslate"><span class="pre">SatelliteMPC</span></code> sets up the persistent Gurobi environment.</p></li>
+<li><p><strong>Loop</strong>:</p>
+<ul class="simple">
+<li><p><strong>Step 1</strong>: Retrieve current state from MuJoCo.</p></li>
+<li><p><strong>Step 2</strong>: <code class="docutils literal notranslate"><span class="pre">MissionStateManager</span></code> updates the current target based on progress.</p></li>
+<li><p><strong>Step 3</strong>: <code class="docutils literal notranslate"><span class="pre">SatelliteMPC</span></code> linearizes dynamics and solves the optimal control problem (~10ms).</p></li>
+<li><p><strong>Step 4</strong>: Thruster commands are applied to the physics engine.</p></li>
+<li><p><strong>Step 5</strong>: State and controls are buffered in <code class="docutils literal notranslate"><span class="pre">DataLogger</span></code>.</p></li>
+</ul>
+</li>
+<li><p><strong>Completion</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">DataLogger</span></code> flushes remaining data to <code class="docutils literal notranslate"><span class="pre">simulation_data.csv</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MissionReportGenerator</span></code> creates <code class="docutils literal notranslate"><span class="pre">mission_summary.txt</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualize.py</span></code> is invoked to create <code class="docutils literal notranslate"><span class="pre">Simulation_animation.mp4</span></code> and plots from the CSV data.</p></li>
+</ul>
+</li>
+</ol>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Satellite Thruster Control System" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="DEVELOPMENT_GUIDE.html" class="btn btn-neutral float-right" title="Development Guide" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Aevar Oefjoerd.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

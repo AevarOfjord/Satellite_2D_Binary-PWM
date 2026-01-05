@@ -1,0 +1,335 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MuJoCo Visualization Guide &mdash; Satellite Thruster Control System</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Satellite Thruster Control
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="ARCHITECTURE.html">Satellite Thruster Control System - Architecture Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="DEVELOPMENT_GUIDE.html">Development Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TESTING_GUIDE.html">Testing Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TROUBLESHOOTING.html">Troubleshooting Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/modules.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="SIMULATION_LOOP.html">Simulation Loop Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html">CSV Data Format Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html#detailed-data-log">Detailed Data Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html#terminal-log">Terminal Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="PHYSICS_COMPARISON.html">Physics Engine Comparison: Custom vs MuJoCo</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Satellite Thruster Control</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">MuJoCo Visualization Guide</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/MUJOCO_VISUALIZATION.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="mujoco-visualization-guide">
+<h1>MuJoCo Visualization Guide<a class="headerlink" href="#mujoco-visualization-guide" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>The satellite simulation now uses <strong>MuJoCo’s native 3D viewer</strong> for real-time visualization during simulation, while keeping <strong>matplotlib for performance plots</strong> after simulation completion.</p>
+<p>This provides:</p>
+<ul class="simple">
+<li><p><strong>Much faster</strong> real-time visualization (native OpenGL vs matplotlib animation)</p></li>
+<li><p><strong>Interactive 3D view</strong> with mouse/keyboard controls</p></li>
+<li><p><strong>Better physics visualization</strong> with MuJoCo’s rendering engine</p></li>
+<li><p><strong>Performance plots</strong> still generated via matplotlib after simulation</p></li>
+</ul>
+</section>
+<section id="quick-start">
+<h2>Quick Start<a class="headerlink" href="#quick-start" title="Link to this heading"></a></h2>
+<section id="run-with-mujoco-viewer-default">
+<h3>Run with MuJoCo Viewer (Default)<a class="headerlink" href="#run-with-mujoco-viewer-default" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>simulation.py
+</pre></div>
+</div>
+<p>The system will:</p>
+<ol class="arabic simple">
+<li><p>Launch MuJoCo’s 3D viewer for real-time simulation</p></li>
+<li><p>After completion, generate matplotlib performance plots</p></li>
+<li><p>Create MP4 animation from logged data (separate from live view)</p></li>
+</ol>
+</section>
+<section id="fallback-to-matplotlib-if-needed">
+<h3>Fallback to Matplotlib (if needed)<a class="headerlink" href="#fallback-to-matplotlib-if-needed" title="Link to this heading"></a></h3>
+<p>If MuJoCo viewer is not available (headless server, macOS without <code class="docutils literal notranslate"><span class="pre">mjpython</span></code>), the system automatically falls back to matplotlib visualization.</p>
+<p>To explicitly use matplotlib:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">SatelliteMPCLinearizedSimulation</span>
+
+<span class="n">sim</span> <span class="o">=</span> <span class="n">SatelliteMPCLinearizedSimulation</span><span class="p">(</span>
+    <span class="n">use_mujoco_viewer</span><span class="o">=</span><span class="kc">False</span>  <span class="c1"># Force matplotlib</span>
+<span class="p">)</span>
+<span class="n">sim</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="platform-specific-notes">
+<h2>Platform-Specific Notes<a class="headerlink" href="#platform-specific-notes" title="Link to this heading"></a></h2>
+<section id="macos">
+<h3>macOS<a class="headerlink" href="#macos" title="Link to this heading"></a></h3>
+<p>MuJoCo’s passive viewer requires <code class="docutils literal notranslate"><span class="pre">mjpython</span></code> (MuJoCo’s Python interpreter with proper OpenGL context):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Download mjpython from https://github.com/google-deepmind/mujoco/releases</span>
+<span class="c1"># Then run:</span>
+mjpython<span class="w"> </span>simulation.py
+</pre></div>
+</div>
+<p><strong>Or</strong> use the automatic fallback to matplotlib:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>simulation.py<span class="w">  </span><span class="c1"># Will auto-fallback to matplotlib if mjpython not available</span>
+</pre></div>
+</div>
+</section>
+<section id="linux-windows">
+<h3>Linux/Windows<a class="headerlink" href="#linux-windows" title="Link to this heading"></a></h3>
+<p>Standard Python should work:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>simulation.py<span class="w">  </span><span class="c1"># MuJoCo viewer should launch</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="viewer-controls">
+<h2>Viewer Controls<a class="headerlink" href="#viewer-controls" title="Link to this heading"></a></h2>
+<p>When MuJoCo viewer is active:</p>
+<ul class="simple">
+<li><p><strong>Mouse</strong>: Rotate/pan/zoom camera</p></li>
+<li><p><strong>Scroll</strong>: Zoom in/out</p></li>
+<li><p><strong>Double-click</strong>: Select bodies</p></li>
+<li><p><strong>Right-click</strong>: Context menu</p></li>
+<li><p><strong>Tab</strong>: Show/hide menu</p></li>
+</ul>
+<p>The camera is configured for top-down view of the planar satellite motion.</p>
+</section>
+<section id="visualization-workflow">
+<h2>Visualization Workflow<a class="headerlink" href="#visualization-workflow" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p><strong>Real-time (during simulation)</strong>:</p>
+<ul class="simple">
+<li><p>MuJoCo viewer shows live 3D physics</p></li>
+<li><p>OR matplotlib animation (fallback mode)</p></li>
+</ul>
+</li>
+<li><p><strong>Post-simulation (after completion)</strong>:</p>
+<ul class="simple">
+<li><p>CSV data logged throughout simulation</p></li>
+<li><p>Matplotlib generates performance plots:</p>
+<ul>
+<li><p>Position/angle tracking errors</p></li>
+<li><p>Velocity profiles</p></li>
+<li><p>Thruster usage over time</p></li>
+<li><p>Control effort analysis</p></li>
+</ul>
+</li>
+<li><p>MP4 animation created from CSV data (via <code class="docutils literal notranslate"><span class="pre">visualize.py</span></code>)</p></li>
+</ul>
+</li>
+</ol>
+</section>
+<section id="architecture">
+<h2>Architecture<a class="headerlink" href="#architecture" title="Link to this heading"></a></h2>
+<section id="mujoco-satellite-py">
+<h3>mujoco_satellite.py<a class="headerlink" href="#mujoco-satellite-py" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">use_mujoco_viewer=True</span></code> (default): Launch MuJoCo viewer</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">use_mujoco_viewer=False</span></code>: Use matplotlib axes (legacy)</p></li>
+<li><p>Automatic fallback if viewer initialization fails</p></li>
+</ul>
+</section>
+<section id="simulation-py">
+<h3>simulation.py<a class="headerlink" href="#simulation-py" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>When <code class="docutils literal notranslate"><span class="pre">use_mujoco_viewer=True</span></code>:</p>
+<ul>
+<li><p>Skips matplotlib FuncAnimation (redundant with MuJoCo viewer)</p></li>
+<li><p>MuJoCo viewer updates via <code class="docutils literal notranslate"><span class="pre">viewer.sync()</span></code> each physics step</p></li>
+<li><p>Still generates all matplotlib plots post-simulation</p></li>
+</ul>
+</li>
+<li><p>When <code class="docutils literal notranslate"><span class="pre">use_mujoco_viewer=False</span></code>:</p>
+<ul>
+<li><p>Uses traditional matplotlib FuncAnimation</p></li>
+<li><p>Same behavior as before</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="performance-plots-always-matplotlib">
+<h3>Performance Plots (Always matplotlib)<a class="headerlink" href="#performance-plots-always-matplotlib" title="Link to this heading"></a></h3>
+<p>These are ALWAYS generated via matplotlib after simulation:</p>
+<ul class="simple">
+<li><p>Error plots (position, angle)</p></li>
+<li><p>State history plots</p></li>
+<li><p>Control effort analysis</p></li>
+<li><p>Thruster usage heatmaps</p></li>
+</ul>
+<p>Controlled by <code class="docutils literal notranslate"><span class="pre">visualize.py</span></code> / <code class="docutils literal notranslate"><span class="pre">UnifiedVisualizationGenerator</span></code>.</p>
+</section>
+</section>
+<section id="troubleshooting">
+<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h2>
+<section id="mujoco-viewer-doesn-t-launch">
+<h3>MuJoCo viewer doesn’t launch<a class="headerlink" href="#mujoco-viewer-doesn-t-launch" title="Link to this heading"></a></h3>
+<p><strong>Symptom</strong>: “Warning: Could not launch MuJoCo viewer”</p>
+<p><strong>Solutions</strong>:</p>
+<ol class="arabic simple">
+<li><p><strong>macOS</strong>: Use <code class="docutils literal notranslate"><span class="pre">mjpython</span> <span class="pre">simulation.py</span></code> instead of <code class="docutils literal notranslate"><span class="pre">python3</span></code></p></li>
+<li><p><strong>No display</strong>: System will auto-fallback to matplotlib</p></li>
+<li><p><strong>Force matplotlib</strong>: Pass <code class="docutils literal notranslate"><span class="pre">use_mujoco_viewer=False</span></code> to simulation</p></li>
+</ol>
+</section>
+<section id="viewer-launches-but-no-satellite-visible">
+<h3>Viewer launches but no satellite visible<a class="headerlink" href="#viewer-launches-but-no-satellite-visible" title="Link to this heading"></a></h3>
+<p><strong>Check</strong>:</p>
+<ul class="simple">
+<li><p>Camera position: Default is top-down view at (0, 0, 0.145)</p></li>
+<li><p>Zoom out: Mouse scroll or increase <code class="docutils literal notranslate"><span class="pre">cam.distance</span></code></p></li>
+<li><p>Check console for physics warnings</p></li>
+</ul>
+</section>
+<section id="want-matplotlib-animation-during-simulation">
+<h3>Want matplotlib animation during simulation<a class="headerlink" href="#want-matplotlib-animation-during-simulation" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sim</span> <span class="o">=</span> <span class="n">SatelliteMPCLinearizedSimulation</span><span class="p">(</span><span class="n">use_mujoco_viewer</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">sim</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>This uses the old matplotlib FuncAnimation behavior.</p>
+</section>
+</section>
+<section id="benefits-summary">
+<h2>Benefits Summary<a class="headerlink" href="#benefits-summary" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Aspect</p></th>
+<th class="head"><p>MuJoCo Viewer</p></th>
+<th class="head"><p>Matplotlib</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Real-time speed</strong></p></td>
+<td><p>Very fast (native OpenGL)</p></td>
+<td><p>Slower (Python loops)</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Interactivity</strong></p></td>
+<td><p>Full 3D controls</p></td>
+<td><p>2D fixed view</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Physics accuracy</strong></p></td>
+<td><p>Native MuJoCo rendering</p></td>
+<td><p>Approximated drawing</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Performance plots</strong></p></td>
+<td><p>Not applicable</p></td>
+<td><p>✓ Always generated</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Headless servers</strong></p></td>
+<td><p>Requires display</p></td>
+<td><p>Works headless</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>macOS</strong></p></td>
+<td><p>Requires mjpython</p></td>
+<td><p>Works with python3</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="files-modified">
+<h2>Files Modified<a class="headerlink" href="#files-modified" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mujoco_satellite.py</span></code>: Added MuJoCo viewer support with <code class="docutils literal notranslate"><span class="pre">launch_passive()</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulation.py</span></code>: Added <code class="docutils literal notranslate"><span class="pre">use_mujoco_viewer</span></code> parameter, skip FuncAnimation when using MuJoCo</p></li>
+<li><p>Performance plot generation unchanged (still uses matplotlib)</p></li>
+</ul>
+<hr class="docutils" />
+<p><strong>Bottom line</strong>: MuJoCo viewer provides much better real-time visualization, while matplotlib still handles all performance plots and post-simulation analysis.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Aevar Oefjoerd.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,658 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Testing Module &mdash; Satellite Thruster Control System</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Simulation Loop Architecture" href="../SIMULATION_LOOP.html" />
+    <link rel="prev" title="Utils Module" href="utils.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Satellite Thruster Control
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../ARCHITECTURE.html">Satellite Thruster Control System - Architecture Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../DEVELOPMENT_GUIDE.html">Development Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../TESTING_GUIDE.html">Testing Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../TROUBLESHOOTING.html">Troubleshooting Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="modules.html">API Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="control.html">Control Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="core.html">Core Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html">Utils Module</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Testing Module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialConfig"><code class="docutils literal notranslate"><span class="pre">TrialConfig</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialConfig.trial_id"><code class="docutils literal notranslate"><span class="pre">TrialConfig.trial_id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialConfig.initial_x"><code class="docutils literal notranslate"><span class="pre">TrialConfig.initial_x</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialConfig.initial_y"><code class="docutils literal notranslate"><span class="pre">TrialConfig.initial_y</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialConfig.initial_vx"><code class="docutils literal notranslate"><span class="pre">TrialConfig.initial_vx</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialConfig.initial_vy"><code class="docutils literal notranslate"><span class="pre">TrialConfig.initial_vy</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialConfig.initial_theta"><code class="docutils literal notranslate"><span class="pre">TrialConfig.initial_theta</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialConfig.initial_omega"><code class="docutils literal notranslate"><span class="pre">TrialConfig.initial_omega</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialConfig.target_x"><code class="docutils literal notranslate"><span class="pre">TrialConfig.target_x</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialConfig.target_y"><code class="docutils literal notranslate"><span class="pre">TrialConfig.target_y</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialConfig.target_theta"><code class="docutils literal notranslate"><span class="pre">TrialConfig.target_theta</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialConfig.__init__"><code class="docutils literal notranslate"><span class="pre">TrialConfig.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialResult"><code class="docutils literal notranslate"><span class="pre">TrialResult</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialResult.trial_id"><code class="docutils literal notranslate"><span class="pre">TrialResult.trial_id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialResult.success"><code class="docutils literal notranslate"><span class="pre">TrialResult.success</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialResult.final_position_error"><code class="docutils literal notranslate"><span class="pre">TrialResult.final_position_error</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialResult.final_angle_error"><code class="docutils literal notranslate"><span class="pre">TrialResult.final_angle_error</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialResult.time_to_target"><code class="docutils literal notranslate"><span class="pre">TrialResult.time_to_target</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialResult.total_fuel_usage"><code class="docutils literal notranslate"><span class="pre">TrialResult.total_fuel_usage</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialResult.mean_solve_time"><code class="docutils literal notranslate"><span class="pre">TrialResult.mean_solve_time</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialResult.max_solve_time"><code class="docutils literal notranslate"><span class="pre">TrialResult.max_solve_time</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialResult.failure_reason"><code class="docutils literal notranslate"><span class="pre">TrialResult.failure_reason</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialResult.config"><code class="docutils literal notranslate"><span class="pre">TrialResult.config</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialResult.__init__"><code class="docutils literal notranslate"><span class="pre">TrialResult.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.n_trials"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.n_trials</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.max_simulation_time"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.max_simulation_time</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.pos_mean"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.pos_mean</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.pos_std"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.pos_std</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.vel_mean"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.vel_mean</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.vel_std"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.vel_std</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.angle_mean"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.angle_mean</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.angle_std"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.angle_std</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.omega_std"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.omega_std</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.target_x"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.target_x</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.target_y"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.target_y</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.target_theta"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.target_theta</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.position_tolerance"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.position_tolerance</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.angle_tolerance"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.angle_tolerance</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.seed"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.seed</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.__init__"><code class="docutils literal notranslate"><span class="pre">MonteCarloConfig.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner"><code class="docutils literal notranslate"><span class="pre">MonteCarloRunner</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.__init__"><code class="docutils literal notranslate"><span class="pre">MonteCarloRunner.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.generate_trial_configs"><code class="docutils literal notranslate"><span class="pre">MonteCarloRunner.generate_trial_configs()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.run_single_trial"><code class="docutils literal notranslate"><span class="pre">MonteCarloRunner.run_single_trial()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.run_trials"><code class="docutils literal notranslate"><span class="pre">MonteCarloRunner.run_trials()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.analyze_results"><code class="docutils literal notranslate"><span class="pre">MonteCarloRunner.analyze_results()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.print_summary"><code class="docutils literal notranslate"><span class="pre">MonteCarloRunner.print_summary()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.save_results"><code class="docutils literal notranslate"><span class="pre">MonteCarloRunner.save_results()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.generate_plots"><code class="docutils literal notranslate"><span class="pre">MonteCarloRunner.generate_plots()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../SIMULATION_LOOP.html">Simulation Loop Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../CSV_FORMAT.html">CSV Data Format Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../CSV_FORMAT.html#detailed-data-log">Detailed Data Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../CSV_FORMAT.html#terminal-log">Terminal Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../PHYSICS_COMPARISON.html">Physics Engine Comparison: Custom vs MuJoCo</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Satellite Thruster Control</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="modules.html">API Reference</a></li>
+      <li class="breadcrumb-item active">Testing Module</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/testing.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="testing-module">
+<h1>Testing Module<a class="headerlink" href="#testing-module" title="Link to this heading"></a></h1>
+<p>Testing utilities and Monte Carlo analysis.</p>
+<p id="module-src.satellite_control.testing.monte_carlo">Monte Carlo Testing Framework</p>
+<p>Runs N simulations with random initial conditions to statistically
+analyze controller performance, success rates, and robustness.</p>
+<dl class="simple">
+<dt>Usage:</dt><dd><p>python -m src.satellite_control.testing.monte_carlo –trials 100</p>
+</dd>
+</dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialConfig">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.satellite_control.testing.monte_carlo.</span></span><span class="sig-name descname"><span class="pre">TrialConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trial_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_vx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_vy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_theta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_omega</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_theta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/testing/monte_carlo.html#TrialConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialConfig" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/functions.html#object" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Configuration for a single Monte Carlo trial.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>trial_id</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a>)</p></li>
+<li><p><strong>initial_x</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>initial_y</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>initial_vx</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>initial_vy</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>initial_theta</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>initial_omega</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>target_x</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>target_y</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>target_theta</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialConfig.trial_id">
+<span class="sig-name descname"><span class="pre">trial_id</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialConfig.trial_id" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialConfig.initial_x">
+<span class="sig-name descname"><span class="pre">initial_x</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialConfig.initial_x" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialConfig.initial_y">
+<span class="sig-name descname"><span class="pre">initial_y</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialConfig.initial_y" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialConfig.initial_vx">
+<span class="sig-name descname"><span class="pre">initial_vx</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialConfig.initial_vx" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialConfig.initial_vy">
+<span class="sig-name descname"><span class="pre">initial_vy</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialConfig.initial_vy" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialConfig.initial_theta">
+<span class="sig-name descname"><span class="pre">initial_theta</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialConfig.initial_theta" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialConfig.initial_omega">
+<span class="sig-name descname"><span class="pre">initial_omega</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialConfig.initial_omega" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialConfig.target_x">
+<span class="sig-name descname"><span class="pre">target_x</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialConfig.target_x" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialConfig.target_y">
+<span class="sig-name descname"><span class="pre">target_y</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialConfig.target_y" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialConfig.target_theta">
+<span class="sig-name descname"><span class="pre">target_theta</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialConfig.target_theta" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialConfig.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trial_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_vx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_vy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_theta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_omega</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_theta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialConfig.__init__" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>trial_id</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a>)</p></li>
+<li><p><strong>initial_x</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>initial_y</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>initial_vx</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>initial_vy</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>initial_theta</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>initial_omega</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>target_x</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>target_y</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>target_theta</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialResult">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.satellite_control.testing.monte_carlo.</span></span><span class="sig-name descname"><span class="pre">TrialResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trial_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">success</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">final_position_error</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">final_angle_error</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_to_target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">total_fuel_usage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean_solve_time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_solve_time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">failure_reason</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/testing/monte_carlo.html#TrialResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialResult" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/functions.html#object" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Results from a single Monte Carlo trial.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>trial_id</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a>)</p></li>
+<li><p><strong>success</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#bool" title="(in Python v3.14)"><em>bool</em></a>)</p></li>
+<li><p><strong>final_position_error</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>final_angle_error</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>time_to_target</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>total_fuel_usage</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>mean_solve_time</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>max_solve_time</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>failure_reason</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>config</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.14)"><em>Dict</em></a><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialResult.trial_id">
+<span class="sig-name descname"><span class="pre">trial_id</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialResult.trial_id" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialResult.success">
+<span class="sig-name descname"><span class="pre">success</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#bool" title="(in Python v3.14)"><span class="pre">bool</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialResult.success" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialResult.final_position_error">
+<span class="sig-name descname"><span class="pre">final_position_error</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialResult.final_position_error" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialResult.final_angle_error">
+<span class="sig-name descname"><span class="pre">final_angle_error</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialResult.final_angle_error" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialResult.time_to_target">
+<span class="sig-name descname"><span class="pre">time_to_target</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialResult.time_to_target" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialResult.total_fuel_usage">
+<span class="sig-name descname"><span class="pre">total_fuel_usage</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialResult.total_fuel_usage" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialResult.mean_solve_time">
+<span class="sig-name descname"><span class="pre">mean_solve_time</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialResult.mean_solve_time" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialResult.max_solve_time">
+<span class="sig-name descname"><span class="pre">max_solve_time</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialResult.max_solve_time" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialResult.failure_reason">
+<span class="sig-name descname"><span class="pre">failure_reason</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/constants.html#None" title="(in Python v3.14)"><span class="pre">None</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialResult.failure_reason" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialResult.config">
+<span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.14)"><span class="pre">Dict</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/constants.html#None" title="(in Python v3.14)"><span class="pre">None</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialResult.config" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.TrialResult.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trial_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">success</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">final_position_error</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">final_angle_error</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_to_target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">total_fuel_usage</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean_solve_time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_solve_time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">failure_reason</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.TrialResult.__init__" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>trial_id</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a>)</p></li>
+<li><p><strong>success</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#bool" title="(in Python v3.14)"><em>bool</em></a>)</p></li>
+<li><p><strong>final_position_error</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>final_angle_error</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>time_to_target</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>total_fuel_usage</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>mean_solve_time</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>max_solve_time</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>failure_reason</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>config</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.14)"><em>Dict</em></a><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.satellite_control.testing.monte_carlo.</span></span><span class="sig-name descname"><span class="pre">MonteCarloConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_trials</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_simulation_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">60.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pos_mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pos_std</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vel_mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vel_std</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angle_mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angle_std</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega_std</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_theta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">position_tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angle_tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/testing/monte_carlo.html#MonteCarloConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/functions.html#object" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Configuration for Monte Carlo analysis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_trials</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a>)</p></li>
+<li><p><strong>max_simulation_time</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>pos_mean</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>pos_std</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>vel_mean</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>vel_std</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>angle_mean</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>angle_std</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>omega_std</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>target_x</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>target_y</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>target_theta</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>position_tolerance</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>angle_tolerance</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>seed</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.n_trials">
+<span class="sig-name descname"><span class="pre">n_trials</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">100</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.n_trials" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.max_simulation_time">
+<span class="sig-name descname"><span class="pre">max_simulation_time</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">60.0</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.max_simulation_time" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.pos_mean">
+<span class="sig-name descname"><span class="pre">pos_mean</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.pos_mean" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.pos_std">
+<span class="sig-name descname"><span class="pre">pos_std</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.3</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.pos_std" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.vel_mean">
+<span class="sig-name descname"><span class="pre">vel_mean</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.vel_mean" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.vel_std">
+<span class="sig-name descname"><span class="pre">vel_std</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.02</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.vel_std" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.angle_mean">
+<span class="sig-name descname"><span class="pre">angle_mean</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.angle_mean" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.angle_std">
+<span class="sig-name descname"><span class="pre">angle_std</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.5</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.angle_std" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.omega_std">
+<span class="sig-name descname"><span class="pre">omega_std</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.01</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.omega_std" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.target_x">
+<span class="sig-name descname"><span class="pre">target_x</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.target_x" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.target_y">
+<span class="sig-name descname"><span class="pre">target_y</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.target_y" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.target_theta">
+<span class="sig-name descname"><span class="pre">target_theta</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.target_theta" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.position_tolerance">
+<span class="sig-name descname"><span class="pre">position_tolerance</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.05</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.position_tolerance" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.angle_tolerance">
+<span class="sig-name descname"><span class="pre">angle_tolerance</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><span class="pre">float</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.05</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.angle_tolerance" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.seed">
+<span class="sig-name descname"><span class="pre">seed</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/constants.html#None" title="(in Python v3.14)"><span class="pre">None</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.seed" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloConfig.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_trials</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_simulation_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">60.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pos_mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pos_std</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vel_mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vel_std</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angle_mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angle_std</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega_std</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_theta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">position_tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angle_tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig.__init__" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_trials</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a>)</p></li>
+<li><p><strong>max_simulation_time</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>pos_mean</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>pos_std</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>vel_mean</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>vel_std</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>angle_mean</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>angle_std</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>omega_std</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>target_x</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>target_y</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>target_theta</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>position_tolerance</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>angle_tolerance</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>)</p></li>
+<li><p><strong>seed</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloRunner">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.satellite_control.testing.monte_carlo.</span></span><span class="sig-name descname"><span class="pre">MonteCarloRunner</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/testing/monte_carlo.html#MonteCarloRunner"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/functions.html#object" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Executes Monte Carlo trials for satellite control system.</p>
+<p>Generates random initial conditions, runs simulations, and collects
+statistics for performance analysis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig" title="src.satellite_control.testing.monte_carlo.MonteCarloConfig"><em>MonteCarloConfig</em></a>)</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloRunner.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/testing/monte_carlo.html#MonteCarloRunner.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.__init__" title="Link to this definition"></a></dt>
+<dd><p>Initialize Monte Carlo runner.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="#src.satellite_control.testing.monte_carlo.MonteCarloConfig" title="src.satellite_control.testing.monte_carlo.MonteCarloConfig"><em>MonteCarloConfig</em></a>) – Monte Carlo configuration</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloRunner.generate_trial_configs">
+<span class="sig-name descname"><span class="pre">generate_trial_configs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/testing/monte_carlo.html#MonteCarloRunner.generate_trial_configs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.generate_trial_configs" title="Link to this definition"></a></dt>
+<dd><p>Generate random trial configurations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.14)"><em>List</em></a>[<a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialConfig" title="src.satellite_control.testing.monte_carlo.TrialConfig"><em>TrialConfig</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloRunner.run_single_trial">
+<span class="sig-name descname"><span class="pre">run_single_trial</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trial_config</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/testing/monte_carlo.html#MonteCarloRunner.run_single_trial"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.run_single_trial" title="Link to this definition"></a></dt>
+<dd><p>Run a single simulation trial.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>trial_config</strong> (<a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialConfig" title="src.satellite_control.testing.monte_carlo.TrialConfig"><em>TrialConfig</em></a>) – Trial configuration</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>TrialResult with success/failure and metrics</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#src.satellite_control.testing.monte_carlo.TrialResult" title="src.satellite_control.testing.monte_carlo.TrialResult"><em>TrialResult</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloRunner.run_trials">
+<span class="sig-name descname"><span class="pre">run_trials</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parallel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/testing/monte_carlo.html#MonteCarloRunner.run_trials"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.run_trials" title="Link to this definition"></a></dt>
+<dd><p>Run all Monte Carlo trials.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>parallel</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#bool" title="(in Python v3.14)"><em>bool</em></a>) – Use parallel processing</p></li>
+<li><p><strong>n_workers</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a>) – Number of parallel workers</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloRunner.analyze_results">
+<span class="sig-name descname"><span class="pre">analyze_results</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/testing/monte_carlo.html#MonteCarloRunner.analyze_results"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.analyze_results" title="Link to this definition"></a></dt>
+<dd><p>Analyze Monte Carlo results.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Dictionary with statistical summary</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.14)"><em>Dict</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloRunner.print_summary">
+<span class="sig-name descname"><span class="pre">print_summary</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/testing/monte_carlo.html#MonteCarloRunner.print_summary"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.print_summary" title="Link to this definition"></a></dt>
+<dd><p>Print analysis summary to console.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloRunner.save_results">
+<span class="sig-name descname"><span class="pre">save_results</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">output_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Data/MonteCarlo'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/testing/monte_carlo.html#MonteCarloRunner.save_results"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.save_results" title="Link to this definition"></a></dt>
+<dd><p>Save results to files.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>output_dir</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Output directory</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Path to results directory</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.MonteCarloRunner.generate_plots">
+<span class="sig-name descname"><span class="pre">generate_plots</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">output_dir</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/testing/monte_carlo.html#MonteCarloRunner.generate_plots"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.MonteCarloRunner.generate_plots" title="Link to this definition"></a></dt>
+<dd><p>Generate analysis plots.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>output_dir</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.satellite_control.testing.monte_carlo.main">
+<span class="sig-prename descclassname"><span class="pre">src.satellite_control.testing.monte_carlo.</span></span><span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/testing/monte_carlo.html#main"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.testing.monte_carlo.main" title="Link to this definition"></a></dt>
+<dd><p>Command-line entry point.</p>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="utils.html" class="btn btn-neutral float-left" title="Utils Module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../SIMULATION_LOOP.html" class="btn btn-neutral float-right" title="Simulation Loop Architecture" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Aevar Oefjoerd.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

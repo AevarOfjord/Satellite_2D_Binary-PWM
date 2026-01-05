@@ -1,0 +1,428 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>src.satellite_control.core.thruster_manager &mdash; Satellite Thruster Control System</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Satellite Thruster Control
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../ARCHITECTURE.html">Satellite Thruster Control System - Architecture Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../DEVELOPMENT_GUIDE.html">Development Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../TESTING_GUIDE.html">Testing Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../TROUBLESHOOTING.html">Troubleshooting Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api/modules.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../SIMULATION_LOOP.html">Simulation Loop Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../CSV_FORMAT.html">CSV Data Format Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../CSV_FORMAT.html#detailed-data-log">Detailed Data Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../CSV_FORMAT.html#terminal-log">Terminal Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../PHYSICS_COMPARISON.html">Physics Engine Comparison: Custom vs MuJoCo</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Satellite Thruster Control</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">src.satellite_control.core.thruster_manager</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for src.satellite_control.core.thruster_manager</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Thruster Manager Module</span>
+
+<span class="sd">Handles thruster valve delays, ramp-up physics, and PWM duty cycle logic.</span>
+<span class="sd">Extracted from simulation.py for cleaner architecture.</span>
+
+<span class="sd">Thruster Valve Behavior:</span>
+<span class="sd">- ON command sent at t → valve opens at t + VALVE_DELAY</span>
+<span class="sd">- OFF command sent at t → valve closes at t + VALVE_DELAY</span>
+<span class="sd">- Once valve opens, thrust ramps linearly over THRUST_RAMPUP_TIME</span>
+<span class="sd">- PWM commands use duty cycle logic within control intervals</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">TYPE_CHECKING</span>
+
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="c1"># Avoid circular import</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">src.satellite_control.core.mujoco_satellite</span><span class="w"> </span><span class="kn">import</span> <span class="n">SatelliteThrusterTester</span>
+
+
+<div class="viewcode-block" id="ThrusterManager">
+<a class="viewcode-back" href="../../../../api/core.html#src.satellite_control.core.thruster_manager.ThrusterManager">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ThrusterManager</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Manages thruster command processing, valve delays, and thrust output.</span>
+
+<span class="sd">    Simulates realistic solenoid valve behavior including:</span>
+<span class="sd">    - Command-to-valve-action delay</span>
+<span class="sd">    - Thrust ramp-up after valve opening</span>
+<span class="sd">    - PWM duty cycle within control intervals</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+<div class="viewcode-block" id="ThrusterManager.__init__">
+<a class="viewcode-back" href="../../../../api/core.html#src.satellite_control.core.thruster_manager.ThrusterManager.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">num_thrusters</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span>
+        <span class="n">valve_delay</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">thrust_rampup_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">use_realistic_physics</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Initialize thruster manager.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            num_thrusters: Number of thrusters (default 8)</span>
+<span class="sd">            valve_delay: Time from command to valve action [s]</span>
+<span class="sd">            thrust_rampup_time: Time for thrust to reach full value [s]</span>
+<span class="sd">            use_realistic_physics: Enable valve delays and ramp-up</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_thrusters</span> <span class="o">=</span> <span class="n">num_thrusters</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">VALVE_DELAY</span> <span class="o">=</span> <span class="n">valve_delay</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">THRUST_RAMPUP_TIME</span> <span class="o">=</span> <span class="n">thrust_rampup_time</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">use_realistic_physics</span> <span class="o">=</span> <span class="n">use_realistic_physics</span>
+
+        <span class="c1"># Current commanded pattern (duty cycle 0-1)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">current_thrusters</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">num_thrusters</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+
+        <span class="c1"># Last command value for each thruster</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_last_command</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">num_thrusters</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+
+        <span class="c1"># Timing for valve open commands</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_open_command_time</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span>
+            <span class="n">num_thrusters</span><span class="p">,</span> <span class="o">-</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Timing for valve close commands</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_close_command_time</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span>
+            <span class="n">num_thrusters</span><span class="p">,</span> <span class="o">-</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Actual valve open times (after delay)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_valve_open_time</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span>
+            <span class="n">num_thrusters</span><span class="p">,</span> <span class="o">-</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Actual output level [0, 1] for each thruster</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_actual_output</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">num_thrusters</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+
+        <span class="c1"># Internal binary state (for PWM pulse tracking)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_internal_binary_command</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span>
+            <span class="n">num_thrusters</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ThrusterManager.set_thruster_pattern">
+<a class="viewcode-back" href="../../../../api/core.html#src.satellite_control.core.thruster_manager.ThrusterManager.set_thruster_pattern">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_thruster_pattern</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">thruster_pattern</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+        <span class="n">simulation_time</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Send thruster command (immediate, but valve response is delayed).</span>
+
+<span class="sd">        Command is sent at current simulation_time, but valve opening/closing</span>
+<span class="sd">        takes VALVE_DELAY to complete.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            thruster_pattern: Array [0,1] for thruster commands (duty cycle)</span>
+<span class="sd">            simulation_time: Current simulation time</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">thruster_pattern</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="n">thruster_pattern</span> <span class="o">=</span> <span class="n">thruster_pattern</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">current_thrusters</span> <span class="o">=</span> <span class="n">thruster_pattern</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+        <span class="c1"># Record command time for each thruster that changed state</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_thrusters</span><span class="p">):</span>
+            <span class="n">new_command</span> <span class="o">=</span> <span class="n">thruster_pattern</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">old_command</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">thruster_last_command</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+            <span class="k">if</span> <span class="n">new_command</span> <span class="o">!=</span> <span class="n">old_command</span><span class="p">:</span>
+                <span class="c1"># Command state changed</span>
+                <span class="k">if</span> <span class="n">new_command</span> <span class="o">&gt;</span> <span class="mf">0.01</span><span class="p">:</span>  <span class="c1"># ON command (PWM/Throttle &gt; 1%)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">thruster_open_command_time</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">simulation_time</span>
+                <span class="k">else</span><span class="p">:</span>  <span class="c1"># OFF command</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">thruster_close_command_time</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">simulation_time</span>
+
+                <span class="bp">self</span><span class="o">.</span><span class="n">thruster_last_command</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">new_command</span></div>
+
+
+<div class="viewcode-block" id="ThrusterManager.process_command_queue">
+<a class="viewcode-back" href="../../../../api/core.html#src.satellite_control.core.thruster_manager.ThrusterManager.process_command_queue">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">process_command_queue</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">simulation_time</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">control_update_interval</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">last_control_update</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">sim_dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">satellite</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="s2">&quot;SatelliteThrusterTester&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Update actual thruster output based on valve delays and ramp-up.</span>
+
+<span class="sd">        Called every simulation timestep to update actual thruster forces.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            simulation_time: Current simulation time</span>
+<span class="sd">            control_update_interval: Duration of control interval</span>
+<span class="sd">            last_control_update: Time of last control update</span>
+<span class="sd">            sim_dt: Physics simulation timestep</span>
+<span class="sd">            satellite: Satellite object to update (optional)</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_thrusters</span><span class="p">):</span>
+            <span class="n">current_command</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">thruster_last_command</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+            <span class="c1"># Determine instantaneous command based on PWM Duty Cycle</span>
+            <span class="n">thrust_cmd_binary</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+            <span class="c1"># Calculate position in control interval for PWM</span>
+            <span class="k">if</span> <span class="n">control_update_interval</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">time_since_update</span> <span class="o">=</span> <span class="n">simulation_time</span> <span class="o">-</span> <span class="n">last_control_update</span>
+                <span class="k">if</span> <span class="n">time_since_update</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">time_since_update</span> <span class="o">=</span> <span class="mi">0</span>
+
+                <span class="c1"># Duty Cycle Logic</span>
+                <span class="n">duty_cycle</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">current_command</span><span class="p">))</span>
+
+                <span class="c1"># Calculate raw pulse duration</span>
+                <span class="n">raw_pulse_duration</span> <span class="o">=</span> <span class="n">duty_cycle</span> <span class="o">*</span> <span class="n">control_update_interval</span>
+
+                <span class="c1"># Quantize pulse duration to physics timestep</span>
+                <span class="c1"># Ensure at least 1 step for any non-zero duty cycle</span>
+                <span class="n">steps</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">raw_pulse_duration</span> <span class="o">/</span> <span class="n">sim_dt</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">duty_cycle</span> <span class="o">&gt;</span> <span class="mf">0.01</span> <span class="ow">and</span> <span class="n">steps</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">steps</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># Minimum 1 physics step if any thrust commanded</span>
+                <span class="n">pulse_duration</span> <span class="o">=</span> <span class="n">steps</span> <span class="o">*</span> <span class="n">sim_dt</span>
+
+                <span class="c1"># Epsilon for float comparison</span>
+                <span class="k">if</span> <span class="n">time_since_update</span> <span class="o">&lt;</span> <span class="n">pulse_duration</span> <span class="o">-</span> <span class="mf">1e-9</span><span class="p">:</span>
+                    <span class="n">thrust_cmd_binary</span> <span class="o">=</span> <span class="mi">1</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">thrust_cmd_binary</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># Fallback if no interval defined</span>
+                <span class="n">thrust_cmd_binary</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">current_command</span> <span class="o">&gt;</span> <span class="mf">0.5</span> <span class="k">else</span> <span class="mi">0</span>
+
+            <span class="c1"># Detect PWM Switch Event</span>
+            <span class="k">if</span> <span class="n">thrust_cmd_binary</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">thruster_internal_binary_command</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">thruster_internal_binary_command</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">thrust_cmd_binary</span>
+                <span class="k">if</span> <span class="n">thrust_cmd_binary</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">thruster_open_command_time</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">simulation_time</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">thruster_close_command_time</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">simulation_time</span>
+
+            <span class="c1"># Get timing values</span>
+            <span class="n">open_cmd_time</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">thruster_open_command_time</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">close_cmd_time</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">thruster_close_command_time</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+            <span class="k">if</span> <span class="n">thrust_cmd_binary</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>  <span class="c1"># Currently commanded ON</span>
+                <span class="c1"># Check if valve has had time to open</span>
+                <span class="n">valve_open_time</span> <span class="o">=</span> <span class="n">open_cmd_time</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">VALVE_DELAY</span>
+
+                <span class="k">if</span> <span class="n">simulation_time</span> <span class="o">&gt;=</span> <span class="n">valve_open_time</span><span class="p">:</span>
+                    <span class="c1"># Valve is open, apply ramp-up</span>
+                    <span class="n">time_since_valve_open</span> <span class="o">=</span> <span class="n">simulation_time</span> <span class="o">-</span> <span class="n">valve_open_time</span>
+
+                    <span class="c1"># Record new opening</span>
+                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">thruster_valve_open_time</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">valve_open_time</span> <span class="o">-</span> <span class="mf">0.001</span><span class="p">:</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_valve_open_time</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">valve_open_time</span>
+
+                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">use_realistic_physics</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">THRUST_RAMPUP_TIME</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                        <span class="n">ramp_progress</span> <span class="o">=</span> <span class="n">time_since_valve_open</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">THRUST_RAMPUP_TIME</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_actual_output</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">ramp_progress</span><span class="p">)</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="c1"># Binary full thrust when PWM pulse is ON</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_actual_output</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="c1"># Valve hasn&#39;t opened yet</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">thruster_actual_output</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+            <span class="k">else</span><span class="p">:</span>  <span class="c1"># Currently commanded OFF</span>
+                <span class="c1"># Check if valve has had time to close</span>
+                <span class="n">valve_close_time</span> <span class="o">=</span> <span class="n">close_cmd_time</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">VALVE_DELAY</span>
+
+                <span class="k">if</span> <span class="n">simulation_time</span> <span class="o">&gt;=</span> <span class="n">valve_close_time</span><span class="p">:</span>
+                    <span class="c1"># Valve is closed</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">thruster_actual_output</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="c1"># Valve hasn&#39;t closed yet</span>
+                    <span class="n">valve_open_time</span> <span class="o">=</span> <span class="n">open_cmd_time</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">VALVE_DELAY</span>
+                    <span class="k">if</span> <span class="n">simulation_time</span> <span class="o">&lt;</span> <span class="n">valve_open_time</span><span class="p">:</span>
+                        <span class="c1"># Never opened</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_actual_output</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="c1"># Was open, now closing</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_actual_output</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+        <span class="c1"># Update satellite if provided</span>
+        <span class="k">if</span> <span class="n">satellite</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_update_satellite_thrusters</span><span class="p">(</span><span class="n">satellite</span><span class="p">,</span> <span class="n">simulation_time</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_update_satellite_thrusters</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">satellite</span><span class="p">:</span> <span class="s2">&quot;SatelliteThrusterTester&quot;</span><span class="p">,</span>
+        <span class="n">simulation_time</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Update satellite thruster states based on actual output.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            satellite: Satellite object to update</span>
+<span class="sd">            simulation_time: Current simulation time</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">previous_active</span> <span class="o">=</span> <span class="n">satellite</span><span class="o">.</span><span class="n">active_thrusters</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">satellite</span><span class="o">.</span><span class="n">active_thrusters</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">output</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">thruster_actual_output</span><span class="p">):</span>
+            <span class="n">thruster_id</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>  <span class="c1"># Thrusters are 1-indexed</span>
+
+            <span class="c1"># Apply level to satellite physics</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">satellite</span><span class="p">,</span> <span class="s2">&quot;set_thruster_level&quot;</span><span class="p">):</span>
+                <span class="n">satellite</span><span class="o">.</span><span class="n">set_thruster_level</span><span class="p">(</span><span class="n">thruster_id</span><span class="p">,</span> <span class="n">output</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">output</span> <span class="o">&gt;</span> <span class="mf">0.01</span><span class="p">:</span>  <span class="c1"># Threshold for activation</span>
+                <span class="n">satellite</span><span class="o">.</span><span class="n">active_thrusters</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">thruster_id</span><span class="p">)</span>
+
+                <span class="c1"># Set activation time for NEW activations</span>
+                <span class="k">if</span> <span class="n">thruster_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">previous_active</span><span class="p">:</span>
+                    <span class="n">satellite</span><span class="o">.</span><span class="n">thruster_activation_time</span><span class="p">[</span><span class="n">thruster_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">simulation_time</span>
+                    <span class="k">if</span> <span class="n">thruster_id</span> <span class="ow">in</span> <span class="n">satellite</span><span class="o">.</span><span class="n">thruster_deactivation_time</span><span class="p">:</span>
+                        <span class="k">del</span> <span class="n">satellite</span><span class="o">.</span><span class="n">thruster_deactivation_time</span><span class="p">[</span><span class="n">thruster_id</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># Thruster commanded OFF</span>
+                <span class="k">if</span> <span class="n">thruster_id</span> <span class="ow">in</span> <span class="n">previous_active</span><span class="p">:</span>
+                    <span class="n">satellite</span><span class="o">.</span><span class="n">thruster_deactivation_time</span><span class="p">[</span><span class="n">thruster_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">simulation_time</span>
+
+                <span class="k">if</span> <span class="n">thruster_id</span> <span class="ow">in</span> <span class="n">satellite</span><span class="o">.</span><span class="n">thruster_activation_time</span><span class="p">:</span>
+                    <span class="k">del</span> <span class="n">satellite</span><span class="o">.</span><span class="n">thruster_activation_time</span><span class="p">[</span><span class="n">thruster_id</span><span class="p">]</span>
+
+        <span class="c1"># Clean up old deactivation times</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">use_realistic_physics</span><span class="p">:</span>
+            <span class="n">total_shutoff_time</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">VALVE_DELAY</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">THRUST_RAMPUP_TIME</span>
+            <span class="n">thrusters_to_cleanup</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">tid</span>
+                <span class="k">for</span> <span class="n">tid</span><span class="p">,</span> <span class="n">deact_time</span> <span class="ow">in</span> <span class="n">satellite</span><span class="o">.</span><span class="n">thruster_deactivation_time</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">simulation_time</span> <span class="o">-</span> <span class="n">deact_time</span> <span class="o">&gt;=</span> <span class="n">total_shutoff_time</span>
+            <span class="p">]</span>
+            <span class="k">for</span> <span class="n">thruster_id</span> <span class="ow">in</span> <span class="n">thrusters_to_cleanup</span><span class="p">:</span>
+                <span class="k">del</span> <span class="n">satellite</span><span class="o">.</span><span class="n">thruster_deactivation_time</span><span class="p">[</span><span class="n">thruster_id</span><span class="p">]</span>
+
+<div class="viewcode-block" id="ThrusterManager.get_actual_output">
+<a class="viewcode-back" href="../../../../api/core.html#src.satellite_control.core.thruster_manager.ThrusterManager.get_actual_output">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_actual_output</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get current actual thruster output levels.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">thruster_actual_output</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ThrusterManager.get_commanded_pattern">
+<a class="viewcode-back" href="../../../../api/core.html#src.satellite_control.core.thruster_manager.ThrusterManager.get_commanded_pattern">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_commanded_pattern</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get current commanded thruster pattern.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">current_thrusters</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ThrusterManager.reset">
+<a class="viewcode-back" href="../../../../api/core.html#src.satellite_control.core.thruster_manager.ThrusterManager.reset">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Reset all thruster states to initial values.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">current_thrusters</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_last_command</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_open_command_time</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="o">-</span><span class="mf">1000.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_close_command_time</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="o">-</span><span class="mf">1000.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_valve_open_time</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="o">-</span><span class="mf">1000.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_actual_output</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">thruster_internal_binary_command</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Aevar Oefjoerd.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,502 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLAUDE.md &mdash; Satellite Thruster Control System</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
+      <script src="_static/doctools.js?v=9a2dae69"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Satellite Thruster Control
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="ARCHITECTURE.html">Satellite Thruster Control System - Architecture Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="DEVELOPMENT_GUIDE.html">Development Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TESTING_GUIDE.html">Testing Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TROUBLESHOOTING.html">Troubleshooting Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/modules.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="SIMULATION_LOOP.html">Simulation Loop Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html">CSV Data Format Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html#detailed-data-log">Detailed Data Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="CSV_FORMAT.html#terminal-log">Terminal Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="PHYSICS_COMPARISON.html">Physics Engine Comparison: Custom vs MuJoCo</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Satellite Thruster Control</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">CLAUDE.md</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/CLAUDE.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="claude-md">
+<h1>CLAUDE.md<a class="headerlink" href="#claude-md" title="Link to this heading"></a></h1>
+<p>This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.</p>
+<section id="project-overview">
+<h2>Project Overview<a class="headerlink" href="#project-overview" title="Link to this heading"></a></h2>
+<p>This is an <strong>autonomous satellite control system</strong> using <strong>Model Predictive Control (MPC)</strong> for a satellite testbed on a 6×6 meter air-bearing table. The system includes both physics-based simulation and real hardware control using 8 compressed air thrusters.</p>
+<p><strong>Master’s thesis project</strong> from University of Kentucky - designed as a reference implementation for MPC research and small satellite testing.</p>
+</section>
+<section id="essential-commands">
+<h2>Essential Commands<a class="headerlink" href="#essential-commands" title="Link to this heading"></a></h2>
+<section id="running-the-system">
+<h3>Running the System<a class="headerlink" href="#running-the-system" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Simulation (virtual satellite with physics-based dynamics)</span>
+python3<span class="w"> </span>simulation.py
+
+<span class="c1"># Generate visualizations from existing CSV data</span>
+python3<span class="w"> </span>visualize.py
+
+<span class="c1"># Compare simulation vs saved data</span>
+python3<span class="w"> </span>comparison.py
+</pre></div>
+</div>
+</section>
+<section id="development-testing">
+<h3>Development &amp; Testing<a class="headerlink" href="#development-testing" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Run all tests</span>
+pytest
+
+<span class="c1"># Run specific test file</span>
+pytest<span class="w"> </span>tests/test_mpc_controller.py
+
+<span class="c1"># Run with coverage report</span>
+pytest<span class="w"> </span>--cov<span class="o">=</span>.<span class="w"> </span>--cov-report<span class="o">=</span>html
+
+<span class="c1"># Run single test</span>
+pytest<span class="w"> </span>tests/test_model.py::test_physics_conservation<span class="w"> </span>-v
+</pre></div>
+</div>
+</section>
+<section id="setup-installation">
+<h3>Setup &amp; Installation<a class="headerlink" href="#setup-installation" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Install dependencies (Python 3.9-3.12 only, NOT 3.13+)</span>
+pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+
+<span class="c1"># Gurobi license required (free academic license)</span>
+<span class="c1"># Place gurobi.lic file in project root</span>
+<span class="c1"># Get license: https://www.gurobi.com/academia/academic-program-and-licenses/</span>
+
+<span class="c1"># Verify Gurobi installation</span>
+python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import gurobipy; print(&#39;Gurobi OK&#39;)&quot;</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="architecture-overview">
+<h2>Architecture Overview<a class="headerlink" href="#architecture-overview" title="Link to this heading"></a></h2>
+<section id="dual-mode-design">
+<h3>Dual-Mode Design<a class="headerlink" href="#dual-mode-design" title="Link to this heading"></a></h3>
+<p>The system operates in two distinct modes using <strong>identical core control logic</strong>:</p>
+<ol class="arabic simple">
+<li><p><strong>Simulation Mode</strong> (<code class="docutils literal notranslate"><span class="pre">simulation.py</span></code>)</p>
+<ul class="simple">
+<li><p>Physics-based virtual satellite (<code class="docutils literal notranslate"><span class="pre">SatelliteThrusterTester</span></code>)</p></li>
+<li><p>Ground truth state from integrator</p></li>
+<li><p>Perfect pose with optional OptiTrack-like noise</p></li>
+<li><p>50 Hz dynamics with valve delays and ramp-up/down</p></li>
+<li><p>No external hardware required</p></li>
+</ul>
+</li>
+<li><p><strong>Simulation Mode</strong> (<code class="docutils literal notranslate"><span class="pre">simulation.py</span></code>)</p>
+<ul class="simple">
+<li><p>Physics-based virtual satellite</p></li>
+<li><p>Ground truth state from integrator</p></li>
+<li><p>Perfect pose with optional noise</p></li>
+<li><p>50 Hz dynamics with valve delays</p></li>
+<li><p>No external hardware required</p></li>
+</ul>
+</li>
+</ol>
+<p><strong>Key</strong>: The system uses <code class="docutils literal notranslate"><span class="pre">mpc.py</span></code> controller and <code class="docutils literal notranslate"><span class="pre">mission.py</span></code> logic. Only the state source and command execution differ from the legacy hardware implementation.</p>
+</section>
+<section id="control-flow">
+<h3>Control Flow<a class="headerlink" href="#control-flow" title="Link to this heading"></a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>User Input (mission.py, test mode menus)
+    ↓
+Entry Point (simulation.py)
+    ↓
+Mission State Manager (mission_state_manager.py + path_planning_manager.py)
+    ↓
+MPC Optimization (mpc.py - linearized MIQP solver)
+    ↓
+Execution Layer
+    └─ Simulation: SatelliteThrusterTester (virtual physics)
+    ↓
+Data Collection &amp; Visualization
+    ├─ data_logger.py (CSV export - 45 columns)
+    └─ visualize.py (MP4 animations + performance plots)
+</pre></div>
+</div>
+</section>
+<section id="configuration-system">
+<h3>Configuration System<a class="headerlink" href="#configuration-system" title="Link to this heading"></a></h3>
+<p>All parameters live in the <code class="docutils literal notranslate"><span class="pre">config/</span></code> package as dataclasses:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">physics.py</span></code> - Mass, inertia, thruster positions/forces/directions, drag coefficients</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mpc_params.py</span></code> - Prediction horizon, control horizon, cost weights (Q_pos, Q_vel, R_thrust, R_switch), constraints, solver time limit</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timing.py</span></code> - Simulation timestep (50 Hz), control rate, stabilization delays</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mission_state.py</span></code> - Runtime mission state (waypoints, targets, phase)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">obstacles.py</span></code> - Circular obstacle definitions with safety radii</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">constants.py</span></code> - Application-wide constants</p></li>
+</ul>
+<p><strong>Access pattern</strong>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">config</span><span class="w"> </span><span class="kn">import</span> <span class="n">SatelliteConfig</span>
+<span class="n">params</span> <span class="o">=</span> <span class="n">SatelliteConfig</span><span class="o">.</span><span class="n">get_satellite_params</span><span class="p">()</span>
+<span class="n">mpc_params</span> <span class="o">=</span> <span class="n">SatelliteConfig</span><span class="o">.</span><span class="n">get_mpc_params</span><span class="p">()</span>
+<span class="c1"># OR use structured config:</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">config</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_structured_config</span>
+<span class="n">config</span> <span class="o">=</span> <span class="n">build_structured_config</span><span class="p">()</span>
+<span class="n">mass</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">physics</span><span class="o">.</span><span class="n">mass</span>
+</pre></div>
+</div>
+<p><strong>Never hardcode parameters</strong> - always import from <code class="docutils literal notranslate"><span class="pre">config/</span></code>.</p>
+</section>
+<section id="core-components">
+<h3>Core Components<a class="headerlink" href="#core-components" title="Link to this heading"></a></h3>
+<p><strong>MPC Controller</strong> (<code class="docutils literal notranslate"><span class="pre">mpc.py</span></code>):</p>
+<ul class="simple">
+<li><p>Gurobi-based MIQP solver with warm starting</p></li>
+<li><p>Linearized dynamics around current state</p></li>
+<li><p>8 binary thruster variables per timestep</p></li>
+<li><p>Prediction horizon N=15, control horizon M=10 (configurable)</p></li>
+<li><p>Quadratic cost function (L2 norm) with switching penalties</p></li>
+<li><p>Collision avoidance constraints for circular obstacles</p></li>
+<li><p>Typical solve time: &lt;100ms</p></li>
+</ul>
+<p><strong>Mission Management</strong> (<code class="docutils literal notranslate"><span class="pre">mission.py</span></code>, <code class="docutils literal notranslate"><span class="pre">mission_state_manager.py</span></code>):</p>
+<ul class="simple">
+<li><p>Waypoint navigation: moves sequentially through list of (x, y) positions</p></li>
+<li><p>Shape following: circle, rectangle, triangle, hexagon, custom DXF paths</p></li>
+<li><p>Path planning: obstacle avoidance via intermediate waypoint insertion (<code class="docutils literal notranslate"><span class="pre">path_planning_manager.py</span></code>)</p></li>
+<li><p>DXF support: load custom shapes from DXF files (<code class="docutils literal notranslate"><span class="pre">DXF/</span></code> directory)</p></li>
+</ul>
+<p><strong>Data Logging</strong> (<code class="docutils literal notranslate"><span class="pre">data_logger.py</span></code>):</p>
+<ul class="simple">
+<li><p>45-column CSV format (identical for sim and hardware)</p></li>
+<li><p>Categories: Timing, Telemetry, Current State, Target State, Tracking Error, MPC Performance, Commands, Loop Performance</p></li>
+<li><p>See <code class="docutils literal notranslate"><span class="pre">CSV_FORMAT.md</span></code> for complete column specification</p></li>
+<li><p>Output: <code class="docutils literal notranslate"><span class="pre">Data/Simulation/</span></code> or <code class="docutils literal notranslate"><span class="pre">Data/Real_Test/</span></code></p></li>
+</ul>
+<p><strong>Visualization</strong> (<code class="docutils literal notranslate"><span class="pre">visualize.py</span></code>, <code class="docutils literal notranslate"><span class="pre">simulation_visualization.py</span></code>):</p>
+<ul class="simple">
+<li><p>MP4 animations of satellite trajectory with thrust vectors</p></li>
+<li><p>Performance plots: position tracking, velocity, orientation, errors</p></li>
+<li><p>Automatically runs after each mission</p></li>
+<li><p>Can be manually invoked to regenerate from CSV data</p></li>
+</ul>
+</section>
+</section>
+<section id="working-with-this-codebase">
+<h2>Working with This Codebase<a class="headerlink" href="#working-with-this-codebase" title="Link to this heading"></a></h2>
+<section id="modifying-parameters">
+<h3>Modifying Parameters<a class="headerlink" href="#modifying-parameters" title="Link to this heading"></a></h3>
+<ol class="arabic simple">
+<li><p>Find the relevant config file in <code class="docutils literal notranslate"><span class="pre">config/</span></code> (physics, mpc_params, timing, etc.)</p></li>
+<li><p>Update the parameter value (include units in comments)</p></li>
+<li><p>Changes automatically propagate to both simulation and hardware modes</p></li>
+<li><p>Run tests to verify: <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">tests/test_config.py</span></code></p></li>
+</ol>
+<p>Example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># config/mpc_params.py</span>
+<span class="n">MPC_PREDICTION_HORIZON</span> <span class="o">=</span> <span class="mi">20</span>  <span class="c1"># Increase from 15 for better planning</span>
+<span class="n">MPC_SOLVER_TIME_LIMIT</span> <span class="o">=</span> <span class="mf">0.05</span>  <span class="c1"># seconds (increase if solver times out)</span>
+<span class="n">Q_POS</span> <span class="o">=</span> <span class="mf">10.0</span>  <span class="c1"># Position tracking weight (higher = tighter tracking)</span>
+<span class="n">R_THRUST</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># Control effort penalty (higher = less thruster usage)</span>
+</pre></div>
+</div>
+</section>
+<section id="adding-a-new-mission-type">
+<h3>Adding a New Mission Type<a class="headerlink" href="#adding-a-new-mission-type" title="Link to this heading"></a></h3>
+<ol class="arabic simple">
+<li><p>Define mission configuration in <code class="docutils literal notranslate"><span class="pre">mission.py</span></code></p></li>
+<li><p>Add target computation logic (if dynamic trajectory)</p></li>
+<li><p>Update <code class="docutils literal notranslate"><span class="pre">simulation.py</span></code> and <code class="docutils literal notranslate"><span class="pre">real.py</span></code> to handle new mission type</p></li>
+<li><p>Add visualization support in <code class="docutils literal notranslate"><span class="pre">visualize.py</span></code></p></li>
+<li><p>Write tests in <code class="docutils literal notranslate"><span class="pre">tests/test_integration_missions.py</span></code></p></li>
+<li><p>Update mode selection menus in <code class="docutils literal notranslate"><span class="pre">simulation_test_modes.py</span></code> and <code class="docutils literal notranslate"><span class="pre">real_test_modes.py</span></code></p></li>
+</ol>
+</section>
+<section id="testing-strategy">
+<h3>Testing Strategy<a class="headerlink" href="#testing-strategy" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Unit tests</strong>: Individual modules (config, model, mpc, navigation utils)</p></li>
+<li><p><strong>Integration tests</strong>: Full mission workflows, component interactions</p></li>
+<li><p><strong>Hardware tests</strong>: Mark with <code class="docutils literal notranslate"><span class="pre">&#64;pytest.mark.hardware</span></code> (requires physical setup)</p></li>
+<li><p><strong>Coverage goal</strong>: &gt;80% overall, &gt;95% for critical paths (MPC, physics)</p></li>
+</ul>
+<p>Run tests before committing:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pytest<span class="w"> </span>--cov<span class="o">=</span>.<span class="w"> </span>--cov-fail-under<span class="o">=</span><span class="m">80</span>
+</pre></div>
+</div>
+</section>
+<section id="debugging-mpc-issues">
+<h3>Debugging MPC Issues<a class="headerlink" href="#debugging-mpc-issues" title="Link to this heading"></a></h3>
+<p>If MPC solver is slow or failing:</p>
+<ol class="arabic simple">
+<li><p>Check <code class="docutils literal notranslate"><span class="pre">MPC_SOLVER_TIME_LIMIT</span></code> in <code class="docutils literal notranslate"><span class="pre">config/mpc_params.py</span></code> (increase if needed)</p></li>
+<li><p>Reduce <code class="docutils literal notranslate"><span class="pre">MPC_PREDICTION_HORIZON</span></code> for faster solves</p></li>
+<li><p>Check Gurobi license is valid: <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">-c</span> <span class="pre">&quot;import</span> <span class="pre">gurobipy;</span> <span class="pre">print('OK')&quot;</span></code></p></li>
+<li><p>Enable detailed logging in <code class="docutils literal notranslate"><span class="pre">mpc.py</span></code> to see solve statistics</p></li>
+<li><p>Verify state is not at singularity (very high velocities, etc.)</p></li>
+</ol>
+</section>
+<section id="hardware-interface-notes">
+<h3>Hardware Interface Notes<a class="headerlink" href="#hardware-interface-notes" title="Link to this heading"></a></h3>
+<p><strong>Serial Communication</strong> (<code class="docutils literal notranslate"><span class="pre">satellite_hardware_interface.py</span></code>):</p>
+<ul class="simple">
+<li><p>Update <code class="docutils literal notranslate"><span class="pre">SERIAL_PORT</span></code> in <code class="docutils literal notranslate"><span class="pre">config/constants.py</span></code> for your system</p></li>
+<li><p>Commands format: 8 binary values (0=off, 1=on) sent as string</p></li>
+<li><p>Baud rate: 115200</p></li>
+</ul>
+<p><strong>Motion Capture</strong> (<code class="docutils literal notranslate"><span class="pre">telemetry_client.py</span></code>):</p>
+<ul class="simple">
+<li><p>Requires OptiTrack Motive software running</p></li>
+<li><p>HTTP polling from <code class="docutils literal notranslate"><span class="pre">Motive/motive_data_server.py</span></code></p></li>
+<li><p>Data format: position (x, y, z), orientation (quaternion)</p></li>
+<li><p>Polling rate: ~120 Hz</p></li>
+</ul>
+<p><strong>Thruster Calibration</strong>:</p>
+<ul class="simple">
+<li><p>See <code class="docutils literal notranslate"><span class="pre">THRUSTER_CALIBRATION.md</span></code> for detailed procedure</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">Thruster_Test/thrust_calibration.py</span></code> to measure actual forces</p></li>
+<li><p>Updates <code class="docutils literal notranslate"><span class="pre">config/physics.py</span></code> with calibrated values per thruster</p></li>
+</ul>
+</section>
+</section>
+<section id="common-patterns-best-practices">
+<h2>Common Patterns &amp; Best Practices<a class="headerlink" href="#common-patterns-best-practices" title="Link to this heading"></a></h2>
+<section id="code-style">
+<h3>Code Style<a class="headerlink" href="#code-style" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Follow PEP 8 (use <code class="docutils literal notranslate"><span class="pre">black</span> <span class="pre">.</span></code> for auto-formatting)</p></li>
+<li><p>Type hints on all functions</p></li>
+<li><p>Google-style docstrings</p></li>
+<li><p>Line length: 88 characters (Black default)</p></li>
+<li><p>Import order: stdlib, third-party, local</p></li>
+</ul>
+</section>
+<section id="git-workflow">
+<h3>Git Workflow<a class="headerlink" href="#git-workflow" title="Link to this heading"></a></h3>
+<p>This is a <strong>read-only reference implementation</strong> - pull requests not accepted.</p>
+<ul class="simple">
+<li><p>Fork for your own modifications</p></li>
+<li><p>Report bugs via GitHub issues</p></li>
+<li><p>See <code class="docutils literal notranslate"><span class="pre">CONTRIBUTING.md</span></code> for details</p></li>
+</ul>
+</section>
+<section id="file-organization">
+<h3>File Organization<a class="headerlink" href="#file-organization" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Main entry points: root directory (<code class="docutils literal notranslate"><span class="pre">simulation.py</span></code>, <code class="docutils literal notranslate"><span class="pre">real.py</span></code>, etc.)</p></li>
+<li><p>Core logic: root directory (<code class="docutils literal notranslate"><span class="pre">mpc.py</span></code>, <code class="docutils literal notranslate"><span class="pre">mission.py</span></code>, <code class="docutils literal notranslate"><span class="pre">model.py</span></code>)</p></li>
+<li><p>Configuration: <code class="docutils literal notranslate"><span class="pre">config/</span></code> package</p></li>
+<li><p>Tests: <code class="docutils literal notranslate"><span class="pre">tests/</span></code> directory</p></li>
+<li><p>Data output: <code class="docutils literal notranslate"><span class="pre">Data/Simulation/</span></code> and <code class="docutils literal notranslate"><span class="pre">Data/Real_Test/</span></code></p></li>
+<li><p>Documentation: Markdown files in root</p></li>
+</ul>
+</section>
+</section>
+<section id="key-algorithms-physics">
+<h2>Key Algorithms &amp; Physics<a class="headerlink" href="#key-algorithms-physics" title="Link to this heading"></a></h2>
+<section id="mpc-formulation">
+<h3>MPC Formulation<a class="headerlink" href="#mpc-formulation" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>State vector: <code class="docutils literal notranslate"><span class="pre">[x,</span> <span class="pre">y,</span> <span class="pre">θ,</span> <span class="pre">vx,</span> <span class="pre">vy,</span> <span class="pre">ω]</span></code> (6 DOF planar motion)</p></li>
+<li><p>Control inputs: 8 binary thruster on/off commands</p></li>
+<li><p>Dynamics: Linearized A, B matrices around current state</p></li>
+<li><p>Objective: Minimize tracking error + control effort + switching</p></li>
+<li><p>Constraints: Velocity limits, obstacle avoidance (circular), binary thruster</p></li>
+</ul>
+</section>
+<section id="thruster-configuration">
+<h3>Thruster Configuration<a class="headerlink" href="#thruster-configuration" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>8 thrusters arranged around satellite perimeter</p></li>
+<li><p>Each thruster: position (x, y), direction (angle), force magnitude</p></li>
+<li><p>Force/torque calculations in <code class="docutils literal notranslate"><span class="pre">model.py</span></code></p></li>
+<li><p>Individual calibration per thruster (variation in real hardware)</p></li>
+</ul>
+</section>
+<section id="state-estimation">
+<h3>State Estimation<a class="headerlink" href="#state-estimation" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Simulation: Ground truth from integrator</p></li>
+<li><p>Hardware: OptiTrack 6-DOF pose, numerical differentiation for velocities</p></li>
+<li><p>Noise handling: <code class="docutils literal notranslate"><span class="pre">simulation_state_validator.py</span></code> adds realistic OptiTrack noise</p></li>
+</ul>
+</section>
+</section>
+<section id="important-files-reference">
+<h2>Important Files Reference<a class="headerlink" href="#important-files-reference" title="Link to this heading"></a></h2>
+<p><strong>Must Read</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ARCHITECTURE.md</span></code> - Complete system architecture and file listing</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DEVELOPMENT_GUIDE.md</span></code> - How to extend and modify the code</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">README.md</span></code> - Project overview and quick start</p></li>
+</ul>
+<p><strong>Hardware Operation</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">HARDWARE_TEST_PROCEDURE.md</span></code> - Safety checks, calibration, testing</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">THRUSTER_CALIBRATION.md</span></code> - Thruster force calibration procedure</p></li>
+</ul>
+<p><strong>Testing &amp; Validation</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">TESTING_GUIDE.md</span></code> - Comprehensive test documentation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SIMULATION_TESTING_GUIDE.md</span></code> - Simulation-specific testing</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CSV_FORMAT.md</span></code> - Data logging format (45 columns)</p></li>
+</ul>
+<p><strong>Troubleshooting</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">TROUBLESHOOTING.md</span></code> - Common issues and solutions</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LESSONS_LEARNED.md</span></code> - Development insights and gotchas</p></li>
+</ul>
+</section>
+<section id="python-version-dependencies">
+<h2>Python Version &amp; Dependencies<a class="headerlink" href="#python-version-dependencies" title="Link to this heading"></a></h2>
+<p><strong>CRITICAL</strong>: Requires Python 3.9, 3.10, 3.11, or 3.12</p>
+<ul class="simple">
+<li><p>Python 3.13+ NOT supported (dependency compatibility)</p></li>
+<li><p>Check version: <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">--version</span></code></p></li>
+</ul>
+<p><strong>Key Dependencies</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">gurobipy&gt;=11.0.0</span></code> - MPC optimization (requires free academic license)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numpy&gt;=1.21.0</span></code>, <code class="docutils literal notranslate"><span class="pre">scipy&gt;=1.7.0</span></code> - Numerical computing</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">matplotlib&gt;=3.4.0</span></code> - Visualization and animation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mujoco&gt;=3.1.3</span></code> - 3D physics simulation</p></li>
+</ul>
+</section>
+<section id="data-flow-outputs">
+<h2>Data Flow &amp; Outputs<a class="headerlink" href="#data-flow-outputs" title="Link to this heading"></a></h2>
+<p>Each run produces:</p>
+<ol class="arabic simple">
+<li><p><strong>CSV data file</strong> - 45 columns of timestep data (<code class="docutils literal notranslate"><span class="pre">simulation_data.csv</span></code> or <code class="docutils literal notranslate"><span class="pre">real_test_data.csv</span></code>)</p></li>
+<li><p><strong>Terminal log</strong> - Human-readable status messages (<code class="docutils literal notranslate"><span class="pre">simulation_terminal_log.csv</span></code>)</p></li>
+<li><p><strong>MP4 animation</strong> - Satellite trajectory with thrust vectors</p></li>
+<li><p><strong>Performance plots</strong> - Position, velocity, orientation, tracking errors (PNG files)</p></li>
+<li><p><strong>Mission report</strong> - Text summary with statistics</p></li>
+</ol>
+<p>All outputs go to <code class="docutils literal notranslate"><span class="pre">Data/Simulation/</span></code> or <code class="docutils literal notranslate"><span class="pre">Data/Real_Test/</span></code> with timestamp-based directories.</p>
+</section>
+<section id="physics-engine-mujoco">
+<h2>Physics Engine: MuJoCo<a class="headerlink" href="#physics-engine-mujoco" title="Link to this heading"></a></h2>
+<p><strong>Current</strong>: MuJoCo physics engine (<code class="docutils literal notranslate"><span class="pre">mujoco_satellite.py</span></code>)</p>
+<ul class="simple">
+<li><p>Industry-standard physics with Euler/RK4 integration options</p></li>
+<li><p>Accurate constraint enforcement (planar motion)</p></li>
+<li><p>Built-in collision detection</p></li>
+<li><p>3D visualization capabilities</p></li>
+<li><p>Validated by thousands of robotics researchers</p></li>
+</ul>
+<p><strong>Implementation</strong>:</p>
+<ul class="simple">
+<li><p>Model file: <code class="docutils literal notranslate"><span class="pre">models/satellite_planar.xml</span></code> - 2D planar satellite with exact mass/inertia</p></li>
+<li><p>Wrapper: <code class="docutils literal notranslate"><span class="pre">mujoco_satellite.py</span></code> - Translates MPC commands to MuJoCo forces</p></li>
+<li><p>Physics: 100% handled by MuJoCo’s <code class="docutils literal notranslate"><span class="pre">mj_step()</span></code> function</p></li>
+</ul>
+<p><strong>Legacy Code</strong> (archived in <code class="docutils literal notranslate"><span class="pre">archive/legacy_physics/</span></code>):</p>
+<ul class="simple">
+<li><p>Old custom Python physics engine available for reference</p></li>
+<li><p>See <code class="docutils literal notranslate"><span class="pre">PHYSICS_COMPARISON.md</span></code> for detailed comparison</p></li>
+<li><p>Can be restored if needed, but MuJoCo is recommended</p></li>
+</ul>
+</section>
+<section id="additional-notes">
+<h2>Additional Notes<a class="headerlink" href="#additional-notes" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>This codebase uses a <strong>structured configuration system</strong> - access via <code class="docutils literal notranslate"><span class="pre">SatelliteConfig</span></code> or <code class="docutils literal notranslate"><span class="pre">build_structured_config()</span></code></p></li>
+<li><p>The MPC controller is <strong>optimized for real-time performance</strong> with warm starting and efficient constraint handling</p></li>
+<li><p>Both simulation and hardware use <strong>identical 45-column CSV format</strong> for easy comparison</p></li>
+<li><p>The system supports <strong>collision avoidance</strong> via circular obstacles defined in <code class="docutils literal notranslate"><span class="pre">config/obstacles.py</span></code></p></li>
+<li><p><strong>FFmpeg</strong> required for animation generation (install via package manager)</p></li>
+<li><p>For <strong>macOS</strong>: FFmpeg typically at <code class="docutils literal notranslate"><span class="pre">/opt/homebrew/bin/ffmpeg</span></code></p></li>
+<li><p>For <strong>Windows</strong>: Update <code class="docutils literal notranslate"><span class="pre">FFMPEG_PATH_WINDOWS</span></code> in <code class="docutils literal notranslate"><span class="pre">config/constants.py</span></code></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Aevar Oefjoerd.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

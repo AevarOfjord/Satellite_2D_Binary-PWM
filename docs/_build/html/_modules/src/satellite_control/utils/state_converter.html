@@ -1,0 +1,249 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>src.satellite_control.utils.state_converter &mdash; Satellite Thruster Control System</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Satellite Thruster Control
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../ARCHITECTURE.html">Satellite Thruster Control System - Architecture Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../DEVELOPMENT_GUIDE.html">Development Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../TESTING_GUIDE.html">Testing Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../TROUBLESHOOTING.html">Troubleshooting Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api/modules.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../SIMULATION_LOOP.html">Simulation Loop Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../CSV_FORMAT.html">CSV Data Format Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../CSV_FORMAT.html#detailed-data-log">Detailed Data Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../CSV_FORMAT.html#terminal-log">Terminal Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../PHYSICS_COMPARISON.html">Physics Engine Comparison: Custom vs MuJoCo</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Satellite Thruster Control</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">src.satellite_control.utils.state_converter</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for src.satellite_control.utils.state_converter</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">State Format Converter Utility</span>
+
+<span class="sd">Provides centralized conversion between simulation and MPC state formats.</span>
+
+<span class="sd">State Formats:</span>
+<span class="sd">- Simulation: [x, y, vx, vy, theta, omega]</span>
+<span class="sd">- MPC:        [x, y, theta, vx, vy, omega]</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Union</span>
+
+
+<div class="viewcode-block" id="StateConverter">
+<a class="viewcode-back" href="../../../../api/utils.html#src.satellite_control.utils.state_converter.StateConverter">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">StateConverter</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Convert between state vector formats used in simulation and MPC.</span>
+
+<span class="sd">    The simulation uses [x, y, vx, vy, theta, omega] format for consistency</span>
+<span class="sd">    with physics (position, velocity pairs).</span>
+
+<span class="sd">    The MPC uses [x, y, theta, vx, vy, omega] format which groups all</span>
+<span class="sd">    positions together and all velocities together.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="c1"># Index mappings</span>
+    <span class="n">SIM_X</span><span class="p">,</span> <span class="n">SIM_Y</span><span class="p">,</span> <span class="n">SIM_VX</span><span class="p">,</span> <span class="n">SIM_VY</span><span class="p">,</span> <span class="n">SIM_THETA</span><span class="p">,</span> <span class="n">SIM_OMEGA</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span>
+    <span class="n">MPC_X</span><span class="p">,</span> <span class="n">MPC_Y</span><span class="p">,</span> <span class="n">MPC_THETA</span><span class="p">,</span> <span class="n">MPC_VX</span><span class="p">,</span> <span class="n">MPC_VY</span><span class="p">,</span> <span class="n">MPC_OMEGA</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span>
+
+<div class="viewcode-block" id="StateConverter.sim_to_mpc">
+<a class="viewcode-back" href="../../../../api/utils.html#src.satellite_control.utils.state_converter.StateConverter.sim_to_mpc">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sim_to_mpc</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Convert simulation state to MPC state format.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            state: [x, y, vx, vy, theta, omega] - 6 element array</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            [x, y, theta, vx, vy, omega] - 6 element array</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">6</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Expected 6-element state, got </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+            <span class="p">[</span>
+                <span class="n">state</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>  <span class="c1"># x</span>
+                <span class="n">state</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>  <span class="c1"># y</span>
+                <span class="n">state</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span>  <span class="c1"># theta (was index 4, now index 2)</span>
+                <span class="n">state</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>  <span class="c1"># vx (was index 2, now index 3)</span>
+                <span class="n">state</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span>  <span class="c1"># vy (was index 3, now index 4)</span>
+                <span class="n">state</span><span class="p">[</span><span class="mi">5</span><span class="p">],</span>  <span class="c1"># omega</span>
+            <span class="p">],</span>
+            <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="StateConverter.mpc_to_sim">
+<a class="viewcode-back" href="../../../../api/utils.html#src.satellite_control.utils.state_converter.StateConverter.mpc_to_sim">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">mpc_to_sim</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Convert MPC state to simulation state format.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            state: [x, y, theta, vx, vy, omega] - 6 element array</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            [x, y, vx, vy, theta, omega] - 6 element array</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">6</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Expected 6-element state, got </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+            <span class="p">[</span>
+                <span class="n">state</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>  <span class="c1"># x</span>
+                <span class="n">state</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>  <span class="c1"># y</span>
+                <span class="n">state</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span>  <span class="c1"># vx (was index 3, now index 2)</span>
+                <span class="n">state</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span>  <span class="c1"># vy (was index 4, now index 3)</span>
+                <span class="n">state</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>  <span class="c1"># theta (was index 2, now index 4)</span>
+                <span class="n">state</span><span class="p">[</span><span class="mi">5</span><span class="p">],</span>  <span class="c1"># omega</span>
+            <span class="p">],</span>
+            <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="StateConverter.sim_to_mpc_trajectory">
+<a class="viewcode-back" href="../../../../api/utils.html#src.satellite_control.utils.state_converter.StateConverter.sim_to_mpc_trajectory">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sim_to_mpc_trajectory</span><span class="p">(</span>
+        <span class="n">trajectory</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Convert a trajectory of simulation states to MPC format.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            trajectory: Array of shape (N, 6) or list of 6-element arrays</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Array of shape (N, 6) in MPC format</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">trajectory</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">trajectory</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">trajectory</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">StateConverter</span><span class="o">.</span><span class="n">sim_to_mpc</span><span class="p">(</span><span class="n">trajectory</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">StateConverter</span><span class="o">.</span><span class="n">sim_to_mpc</span><span class="p">(</span><span class="n">state</span><span class="p">)</span> <span class="k">for</span> <span class="n">state</span> <span class="ow">in</span> <span class="n">trajectory</span><span class="p">])</span></div>
+
+
+<div class="viewcode-block" id="StateConverter.mpc_to_sim_trajectory">
+<a class="viewcode-back" href="../../../../api/utils.html#src.satellite_control.utils.state_converter.StateConverter.mpc_to_sim_trajectory">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">mpc_to_sim_trajectory</span><span class="p">(</span>
+        <span class="n">trajectory</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Convert a trajectory of MPC states to simulation format.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            trajectory: Array of shape (N, 6) or list of 6-element arrays</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Array of shape (N, 6) in simulation format</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">trajectory</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">trajectory</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">trajectory</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">StateConverter</span><span class="o">.</span><span class="n">mpc_to_sim</span><span class="p">(</span><span class="n">trajectory</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">StateConverter</span><span class="o">.</span><span class="n">mpc_to_sim</span><span class="p">(</span><span class="n">state</span><span class="p">)</span> <span class="k">for</span> <span class="n">state</span> <span class="ow">in</span> <span class="n">trajectory</span><span class="p">])</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Aevar Oefjoerd.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

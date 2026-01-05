@@ -1,0 +1,297 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Utils Module &mdash; Satellite Thruster Control System</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Testing Module" href="testing.html" />
+    <link rel="prev" title="Core Module" href="core.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Satellite Thruster Control
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../ARCHITECTURE.html">Satellite Thruster Control System - Architecture Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../DEVELOPMENT_GUIDE.html">Development Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../TESTING_GUIDE.html">Testing Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../TROUBLESHOOTING.html">Troubleshooting Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="modules.html">API Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="control.html">Control Module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="core.html">Core Module</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Utils Module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter"><code class="docutils literal notranslate"><span class="pre">StateConverter</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.SIM_X"><code class="docutils literal notranslate"><span class="pre">StateConverter.SIM_X</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.SIM_Y"><code class="docutils literal notranslate"><span class="pre">StateConverter.SIM_Y</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.SIM_VX"><code class="docutils literal notranslate"><span class="pre">StateConverter.SIM_VX</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.SIM_VY"><code class="docutils literal notranslate"><span class="pre">StateConverter.SIM_VY</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.SIM_THETA"><code class="docutils literal notranslate"><span class="pre">StateConverter.SIM_THETA</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.SIM_OMEGA"><code class="docutils literal notranslate"><span class="pre">StateConverter.SIM_OMEGA</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.MPC_X"><code class="docutils literal notranslate"><span class="pre">StateConverter.MPC_X</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.MPC_Y"><code class="docutils literal notranslate"><span class="pre">StateConverter.MPC_Y</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.MPC_THETA"><code class="docutils literal notranslate"><span class="pre">StateConverter.MPC_THETA</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.MPC_VX"><code class="docutils literal notranslate"><span class="pre">StateConverter.MPC_VX</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.MPC_VY"><code class="docutils literal notranslate"><span class="pre">StateConverter.MPC_VY</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.MPC_OMEGA"><code class="docutils literal notranslate"><span class="pre">StateConverter.MPC_OMEGA</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.sim_to_mpc"><code class="docutils literal notranslate"><span class="pre">StateConverter.sim_to_mpc()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.mpc_to_sim"><code class="docutils literal notranslate"><span class="pre">StateConverter.mpc_to_sim()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.sim_to_mpc_trajectory"><code class="docutils literal notranslate"><span class="pre">StateConverter.sim_to_mpc_trajectory()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#src.satellite_control.utils.state_converter.StateConverter.mpc_to_sim_trajectory"><code class="docutils literal notranslate"><span class="pre">StateConverter.mpc_to_sim_trajectory()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="testing.html">Testing Module</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../SIMULATION_LOOP.html">Simulation Loop Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../CSV_FORMAT.html">CSV Data Format Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../CSV_FORMAT.html#detailed-data-log">Detailed Data Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../CSV_FORMAT.html#terminal-log">Terminal Log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../PHYSICS_COMPARISON.html">Physics Engine Comparison: Custom vs MuJoCo</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Satellite Thruster Control</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="modules.html">API Reference</a></li>
+      <li class="breadcrumb-item active">Utils Module</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/utils.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="utils-module">
+<h1>Utils Module<a class="headerlink" href="#utils-module" title="Link to this heading"></a></h1>
+<p>Utility classes and functions.</p>
+<p id="module-src.satellite_control.utils.state_converter">State Format Converter Utility</p>
+<p>Provides centralized conversion between simulation and MPC state formats.</p>
+<p>State Formats:
+- Simulation: [x, y, vx, vy, theta, omega]
+- MPC:        [x, y, theta, vx, vy, omega]</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.satellite_control.utils.state_converter.</span></span><span class="sig-name descname"><span class="pre">StateConverter</span></span><a class="reference internal" href="../_modules/src/satellite_control/utils/state_converter.html#StateConverter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/functions.html#object" title="(in Python v3.14)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Convert between state vector formats used in simulation and MPC.</p>
+<p>The simulation uses [x, y, vx, vy, theta, omega] format for consistency
+with physics (position, velocity pairs).</p>
+<p>The MPC uses [x, y, theta, vx, vy, omega] format which groups all
+positions together and all velocities together.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.SIM_X">
+<span class="sig-name descname"><span class="pre">SIM_X</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.SIM_X" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.SIM_Y">
+<span class="sig-name descname"><span class="pre">SIM_Y</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.SIM_Y" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.SIM_VX">
+<span class="sig-name descname"><span class="pre">SIM_VX</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.SIM_VX" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.SIM_VY">
+<span class="sig-name descname"><span class="pre">SIM_VY</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.SIM_VY" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.SIM_THETA">
+<span class="sig-name descname"><span class="pre">SIM_THETA</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></em><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.SIM_THETA" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.SIM_OMEGA">
+<span class="sig-name descname"><span class="pre">SIM_OMEGA</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></em><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.SIM_OMEGA" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.MPC_X">
+<span class="sig-name descname"><span class="pre">MPC_X</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.MPC_X" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.MPC_Y">
+<span class="sig-name descname"><span class="pre">MPC_Y</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.MPC_Y" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.MPC_THETA">
+<span class="sig-name descname"><span class="pre">MPC_THETA</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.MPC_THETA" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.MPC_VX">
+<span class="sig-name descname"><span class="pre">MPC_VX</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.MPC_VX" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.MPC_VY">
+<span class="sig-name descname"><span class="pre">MPC_VY</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></em><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.MPC_VY" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.MPC_OMEGA">
+<span class="sig-name descname"><span class="pre">MPC_OMEGA</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></em><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.MPC_OMEGA" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.sim_to_mpc">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">sim_to_mpc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/utils/state_converter.html#StateConverter.sim_to_mpc"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.sim_to_mpc" title="Link to this definition"></a></dt>
+<dd><p>Convert simulation state to MPC state format.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>state</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.4)"><em>ndarray</em></a>) – [x, y, vx, vy, theta, omega] - 6 element array</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>[x, y, theta, vx, vy, omega] - 6 element array</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.4)"><em>ndarray</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.mpc_to_sim">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">mpc_to_sim</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/utils/state_converter.html#StateConverter.mpc_to_sim"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.mpc_to_sim" title="Link to this definition"></a></dt>
+<dd><p>Convert MPC state to simulation state format.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>state</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.4)"><em>ndarray</em></a>) – [x, y, theta, vx, vy, omega] - 6 element array</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>[x, y, vx, vy, theta, omega] - 6 element array</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.4)"><em>ndarray</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.sim_to_mpc_trajectory">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">sim_to_mpc_trajectory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trajectory</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/utils/state_converter.html#StateConverter.sim_to_mpc_trajectory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.sim_to_mpc_trajectory" title="Link to this definition"></a></dt>
+<dd><p>Convert a trajectory of simulation states to MPC format.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>trajectory</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.4)"><em>ndarray</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.14)"><em>List</em></a><em>[</em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.4)"><em>ndarray</em></a><em>]</em>) – Array of shape (N, 6) or list of 6-element arrays</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Array of shape (N, 6) in MPC format</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.4)"><em>ndarray</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.satellite_control.utils.state_converter.StateConverter.mpc_to_sim_trajectory">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">mpc_to_sim_trajectory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trajectory</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/src/satellite_control/utils/state_converter.html#StateConverter.mpc_to_sim_trajectory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#src.satellite_control.utils.state_converter.StateConverter.mpc_to_sim_trajectory" title="Link to this definition"></a></dt>
+<dd><p>Convert a trajectory of MPC states to simulation format.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>trajectory</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.4)"><em>ndarray</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.14)"><em>List</em></a><em>[</em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.4)"><em>ndarray</em></a><em>]</em>) – Array of shape (N, 6) or list of 6-element arrays</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Array of shape (N, 6) in simulation format</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.4)"><em>ndarray</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="core.html" class="btn btn-neutral float-left" title="Core Module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="testing.html" class="btn btn-neutral float-right" title="Testing Module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Aevar Oefjoerd.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
