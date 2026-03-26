@@ -8,7 +8,7 @@ This document provides a complete file listing and description of the system arc
 
 ## Directory Structure
 ```
-mpc-air-bearing-satellite/
+Satellite_2D_Binary-PWM/
 │
 ├── run_simulation.py                 # Main Entry Point
 │

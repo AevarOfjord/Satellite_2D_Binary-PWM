@@ -10,7 +10,7 @@ This is an academic research project. This repository is provided as-is for educ
 
 **NEVER commit sensitive files to version control:**
 
-- ✅ `gurobi.lic` is in `.gitignore` - keep it that way
+- ✅ `gurobi.lic` is ignored and must stay local-only
 - ✅ Never commit `.env` files
 - ✅ Never commit API keys or passwords
 - ✅ Use environment variables for secrets
@@ -20,10 +20,10 @@ This is an academic research project. This repository is provided as-is for educ
 Your Gurobi academic license file contains sensitive credentials:
 
 ```bash
-# Good - License in project root (gitignored)
+# Good - License in project root (gitignored, not committed)
 /path/to/project/gurobi.lic  ✅
 
-# Bad - License in repository
+# Bad - License tracked in repository history
 git add gurobi.lic  ❌ NEVER DO THIS
 ```
 
@@ -33,6 +33,7 @@ If you accidentally commit `gurobi.lic`:
 2. **Remove from git history** using `git filter-repo`
 3. **Generate a new license**
 4. **Verify** `.gitignore` includes `gurobi.lic`
+5. **Audit** the repository for any related credentials before publishing
 
 ### 3. Hardware Safety
 

@@ -24,10 +24,11 @@
 #   5. Select Interpreter (VS Code):
 #      Cmd+Shift+P -> "Python: Select Interpreter" -> Select "./venv/bin/python"
 #
-# For Gurobi setup:
-#   1. Install: pip install gurobipy (included below)
-#   2. Get FREE academic license: https://www.gurobi.com/academia/academic-program-and-licenses/
-#   3. Place gurobi.lic file in project root directory
+# Optional Gurobi setup for solver-backed simulation:
+#   1. Install base deps: pip install -r requirements.txt
+#   2. Install solver support: pip install -e ".[gurobi]"  # or pip install gurobipy
+#   3. Get your own license: https://www.gurobi.com/academia/academic-program-and-licenses/
+#   4. Provide it via GRB_LICENSE_FILE or a local gurobi.lic
 
 # Core Scientific Computing
 numpy>=1.21.0
@@ -39,9 +40,6 @@ pandas>=1.3.0
 # Plotting and Visualization
 matplotlib>=3.4.0
 seaborn>=0.11.0
-
-# Optimization Solver (MPC) - Requires FREE Academic License
-gurobipy>=11.0.0
 
 # DXF File Processing (Custom Shapes)
 ezdxf>=0.17.0

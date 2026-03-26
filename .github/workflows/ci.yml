@@ -21,6 +21,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
+          pip install -e .
           pip install flake8 isort black
 
       - name: Check formatting with black
@@ -46,6 +47,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
+          pip install -e .
           pip install mypy numpy-stubs
 
       - name: Run mypy
@@ -77,13 +79,18 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install -e .
           pip install pytest pytest-cov pytest-timeout hypothesis
+
+      - name: Verify console entry points
+        run: |
+          satellite-sim --help
+          satellite-visualize --help
+          satellite-test --help
 
       - name: Run tests
         run: |
-          pytest tests/ -v --tb=short --timeout=60 -x
-        env:
-          GRB_LICENSE_FILE: ${{ github.workspace }}/gurobi.lic
+          pytest tests/ -v --tb=short --timeout=60 -x -m "not slow and not hardware and not requires_gurobi"
 
   coverage:
     name: Coverage Report
@@ -106,13 +113,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install -e .
           pip install pytest pytest-cov hypothesis
 
       - name: Run tests with coverage
         run: |
-          pytest tests/ --cov=src/satellite_control --cov-report=xml --cov-report=term-missing --timeout=60
-        env:
-          GRB_LICENSE_FILE: ${{ github.workspace }}/gurobi.lic
+          pytest tests/ --cov=src/satellite_control --cov-report=xml --cov-report=term-missing --timeout=60 -m "not slow and not hardware and not requires_gurobi"
         continue-on-error: true
 
       - name: Upload coverage to Codecov

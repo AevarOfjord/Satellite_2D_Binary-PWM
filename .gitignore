@@ -28,6 +28,12 @@ venv/
 env/
 .venv/
 
+# Local secrets and machine-specific config
+gurobi.lic
+.env
+.env.*
+*.local
+
 # IDE
 .vscode/
 .idea/
@@ -54,6 +60,7 @@ Thumbs.db
 
 # Data (large files, regenerated)
 Data/
+docs/_build/
 
 # Jupyter
 .ipynb_checkpoints/

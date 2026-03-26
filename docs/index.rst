@@ -36,14 +36,20 @@ Installation
 .. code-block:: bash
 
    # Clone repository
-   git clone https://github.com/AevarOfjord/SatelliteProject
-   cd SatelliteProject
+   git clone https://github.com/AevarOfjord/Satellite_2D_Binary-PWM.git
+   cd Satellite_2D_Binary-PWM
 
    # Create virtual environment
    python -m venv venv
    source venv/bin/activate
 
-   # Install dependencies
+   # Install base package
+   pip install -e .
+
+   # Optional: install solver-backed simulation support
+   pip install -e ".[gurobi]"
+
+   # Optional: install development tooling
    pip install -e ".[dev]"
 
 Running a Simulation
@@ -51,7 +57,7 @@ Running a Simulation
 
 .. code-block:: bash
 
-   python run_simulation.py
+   satellite-sim run
 
 
 Key Components

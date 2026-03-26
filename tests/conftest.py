@@ -18,6 +18,7 @@ sys.path.insert(0, str(project_root))
 
 # Import after path setup
 from src.satellite_control.config import SatelliteConfig  # noqa: E402
+from src.satellite_control.control.gurobi_compat import can_start_gurobi_env  # noqa: E402
 
 
 # ============================================================================
@@ -226,10 +227,23 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "integration: mark test as an integration test")
     config.addinivalue_line("markers", "hardware: mark test as requiring hardware")
     config.addinivalue_line("markers", "slow: mark test as slow running")
+    config.addinivalue_line(
+        "markers",
+        "requires_gurobi: mark test as requiring a working Gurobi installation",
+    )
 
 
 def pytest_collection_modifyitems(config, items):
     """Modify test collection to add markers automatically."""
+    solver_test_paths = {
+        "tests/e2e/test_simulation_runner.py",
+        "tests/test_benchmark.py",
+        "tests/test_factories.py",
+        "tests/test_integration_missions.py",
+        "tests/test_mpc_controller.py",
+    }
+    gurobi_ready = can_start_gurobi_env()
+
     for item in items:
         # Add 'unit' marker to tests in test_unit_* files
         if "test_unit_" in item.nodeid:
@@ -242,6 +256,17 @@ def pytest_collection_modifyitems(config, items):
         # Add 'hardware' marker to hardware tests
         if "hardware" in item.nodeid.lower():
             item.add_marker(pytest.mark.hardware)
+
+        item_path = item.nodeid.split("::", 1)[0]
+        if item_path in solver_test_paths:
+            item.add_marker(pytest.mark.requires_gurobi)
+
+        if not gurobi_ready and "requires_gurobi" in item.keywords:
+            item.add_marker(
+                pytest.mark.skip(
+                    reason="requires a working local Gurobi installation and license"
+                )
+            )
 
 
 @pytest.fixture(autouse=True)

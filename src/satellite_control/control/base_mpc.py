@@ -6,13 +6,14 @@ implementations.
 """
 
 import logging
+from pathlib import Path
 from typing import Any, Dict, Optional, Tuple, Union
 
-import gurobipy as gp
 import numpy as np
 
 from src.satellite_control.config import SatelliteConfig
 from src.satellite_control.config.models import SatellitePhysicalParams, MPCParams
+from src.satellite_control.control.gurobi_compat import gp, require_gurobi
 from src.satellite_control.utils.state_converter import StateConverter
 
 logger = logging.getLogger(__name__)
@@ -125,19 +126,17 @@ class BaseMPC:
         # Control dimension: 8 thrusters
         self.nu = 8
 
+        require_gurobi()
+
         # Create persistent model
         self.env = gp.Env(empty=True)
         self.env.setParam("OutputFlag", 0)
 
-        # Check for local gurobi.lic and load WLS credentials if present
-        from pathlib import Path
-
+        # Local license loading is optional convenience for private environments.
         lic_path = Path("gurobi.lic")
         if lic_path.exists():
             try:
-                logger.info(
-                    f"Loading Gurobi license from local file: {lic_path.absolute()}"
-                )
+                logger.info("Loading Gurobi license parameters from local gurobi.lic")
                 with open(lic_path, "r") as f:
                     for line in f:
                         line = line.strip()
@@ -161,7 +160,16 @@ class BaseMPC:
             except Exception as e:
                 logger.warning(f"Failed to load local gurobi.lic: {e}")
 
-        self.env.start()
+        try:
+            self.env.start()
+        except Exception as exc:
+            raise RuntimeError(
+                "Gurobi is installed but no usable license is configured. "
+                "Install the optional solver dependency with "
+                "`pip install -e \".[gurobi]\"` or `pip install gurobipy`, then "
+                "provide your own license via `GRB_LICENSE_FILE` or a local "
+                "`gurobi.lic` file."
+            ) from exc
         self.model = gp.Model("SatelliteMPC", env=self.env)
 
         # =====================================================================

@@ -23,6 +23,11 @@ app = typer.Typer(
 console = Console()
 
 
+def main() -> None:
+    """Console script entry point."""
+    app()
+
+
 @app.command()
 def run(
     auto: bool = typer.Option(
@@ -201,4 +206,4 @@ def config(
 
 
 if __name__ == "__main__":
-    app()
+    main()

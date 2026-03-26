@@ -28,8 +28,8 @@ This guide is for developers who want to extend or modify this project for their
 ```bash
 # Clone YOUR FORK of the repository
 # (Fork the repo on GitHub first if you haven't already)
-git clone https://github.com/YOUR-USERNAME/mpc-air-bearing-satellite.git
-cd mpc-air-bearing-satellite
+git clone https://github.com/YOUR-USERNAME/Satellite_2D_Binary-PWM.git
+cd Satellite_2D_Binary-PWM
 
 # Create virtual environment (optional but recommended)
 python3 -m venv venv

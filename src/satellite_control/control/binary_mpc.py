@@ -8,12 +8,11 @@ import logging
 import time
 from typing import Any, Dict, Optional, Tuple
 
-import gurobipy as gp
 import numpy as np
-from gurobipy import GRB
 
 from src.satellite_control.config import SatelliteConfig
 from src.satellite_control.control.base_mpc import BaseMPC
+from src.satellite_control.control.gurobi_compat import GRB, gp
 from src.satellite_control.utils.profiler import mpc_profiler
 
 logger = logging.getLogger(__name__)

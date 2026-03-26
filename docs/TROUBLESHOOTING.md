@@ -334,7 +334,7 @@ print(matplotlib.get_backend())
 
 ### Open an Issue
 
-1. Go to: https://github.com/AevarOfjord/mpc-air-bearing-satellite/issues
+1. Go to: https://github.com/AevarOfjord/Satellite_2D_Binary-PWM/issues
 2. Check if issue already exists
 3. Provide:
    - Python version
